@@ -1,0 +1,64 @@
+# Environment variables
+.env
+.env.*
+!.env.example
+!**/.env.example
+
+# Dependencies
+node_modules/
+.pnp/
+
+# Build output
+dist/
+build/
+dist-ssr/
+.next/
+out/
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# Temporary files
+tmp/
+temp/
+
+# System
+.DS_Store
+Thumbs.db
+
+# Editors
+.idea/
+.vscode/
+
+# Secrets and certificates
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Local databases and backups
+*.sqlite
+*.sqlite3
+*.db
+
+# Local uploads and private SQL dump
+backend/public/*
+!backend/public/.gitkeep
+backend/restropro_saas.sql
+
+# Backup files
+*.bak
+*.bak*
+*.backup
+*.backup-*
+*.manual-backup
+*.manual-backup-*
+
+# macOS
+.DS_Store
+
+# Old deployment metadata
+captain-definition

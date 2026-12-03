@@ -1,0 +1,1174 @@
+@import url('https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,200..1000;1,200..1000&display=swap');
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ==========================================================================
+   TOKENS
+   Se mantienen todos los nombres --restro-* originales para no romper nada.
+   ========================================================================== */
+:root {
+    /* --- Originales (compatibilidad) --- */
+    --background: #fff;
+    --foreground: #000;
+    --restro-green-light: #ECF1EB;
+    --restro-green: #70B56A;
+    --restro-green-10: #70b56a18;
+    --restro-border-green: #DCE7DB;
+    --restro-text: #6b7280;
+    --restro-gray: #f3f4f6;
+    --restro-ring: #000;
+    --restro-bg-gray: #f3f4f6;
+    --restro-card-bg: #f3f4f6;
+    --restro-button-hover: #e5e6e8;
+    --restro-green-button-hover: #629c5d;
+    --restro-red: #f87171;
+    --restro-red-hover: #fee2e2;
+    --restro-yellow: #f4d6a1;
+    --restro-bg-yellow: #a23ca6;
+    --restro-yellow-hover: #e1920a;
+    --restro-checkbox: #e5e6e8;
+
+    --restro-green-dark: #243922;
+    --restro-border-green-light: #dce7db;
+    --restro-superadmin-widget-bg: #bedc74;
+    --restro-superadmin-text-green: #387f39;
+    --restro-superadmin-text-black: #444444;
+
+    --scroll-wrapper-start: rgba(255, 255, 255, 1);
+    --scroll-wrapper-end: rgba(255, 255, 255, 0);
+
+    /* --- Liquid Glass --- */
+    --glass-bg: rgba(255, 255, 255, 0.55);
+    --glass-bg-strong: rgba(255, 255, 255, 0.78);
+    --glass-bg-tint: rgba(112, 181, 106, 0.14);
+    --glass-border: rgba(255, 255, 255, 0.7);
+    --glass-border-outer: rgba(20, 40, 20, 0.08);
+    --glass-highlight: rgba(255, 255, 255, 0.95);
+    --glass-shadow-color: 120 140 120;
+    --glass-blur: 22px;
+    --glass-saturate: 180%;
+
+    /* Fondo ambiental detrás del cristal (sin él, el blur no luce) */
+    --ambient-1: rgba(112, 181, 106, 0.28);
+    --ambient-2: rgba(190, 220, 116, 0.30);
+    --ambient-3: rgba(120, 190, 220, 0.20);
+    --page-base: #f4f7f3;
+
+    /* Radios, sombras y movimiento */
+    --radius-sm: 12px;
+    --radius-md: 18px;
+    --radius-lg: 26px;
+    --radius-pill: 999px;
+
+    --shadow-glass:
+        0 1px 1px rgb(var(--glass-shadow-color) / 0.10),
+        0 8px 24px -6px rgb(var(--glass-shadow-color) / 0.22),
+        0 24px 48px -16px rgb(var(--glass-shadow-color) / 0.18);
+    --shadow-glass-hover:
+        0 2px 2px rgb(var(--glass-shadow-color) / 0.12),
+        0 14px 32px -8px rgb(var(--glass-shadow-color) / 0.28),
+        0 32px 64px -20px rgb(var(--glass-shadow-color) / 0.22);
+
+    --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+    --dur-fast: 160ms;
+    --dur-base: 280ms;
+}
+
+.dark {
+    /* --- Originales (compatibilidad) --- */
+    --background: #000;
+    --foreground: #fff;
+    --restro-green-light: #121212;
+    --restro-green: #2e7746;
+    --restro-green-10: #2e774625;
+    --restro-border-green: #333333;
+    --restro-text: #F0F0F0;
+    --restro-gray: #232323;
+    --restro-ring: #888;
+    --restro-bg-gray: #242526;
+    --restro-card-bg: #121212;
+    --restro-button-hover: #353535;
+    --restro-green-button-hover: #205331;
+    --restro-red: #dc2626;
+    --restro-red-hover: #fecaca;
+    --restro-yellow: #f0a523;
+    --restro-bg-yellow: #fef9c3;
+    --restro-yellow-hover: #dbb743;
+    --restro-checkbox: #242526;
+
+    --restro-green-dark: #333333;
+    --restro-border-green-light: #222222;
+    --restro-superadmin-widget-bg: #bedc74;
+    --restro-superadmin-text-green: #387f39;
+    --restro-superadmin-text-black: #444444;
+
+    --scroll-wrapper-start: rgba(0, 0, 0, 1);
+    --scroll-wrapper-end: rgba(0, 0, 0, 0);
+
+    /* --- Liquid Glass (dark) --- */
+    --glass-bg: rgba(28, 30, 29, 0.50);
+    --glass-bg-strong: rgba(22, 24, 23, 0.78);
+    --glass-bg-tint: rgba(46, 119, 70, 0.22);
+    --glass-border: rgba(255, 255, 255, 0.14);
+    --glass-border-outer: rgba(0, 0, 0, 0.5);
+    --glass-highlight: rgba(255, 255, 255, 0.22);
+    --glass-shadow-color: 0 0 0;
+
+    --ambient-1: rgba(46, 119, 70, 0.38);
+    --ambient-2: rgba(110, 140, 60, 0.20);
+    --ambient-3: rgba(40, 90, 130, 0.22);
+    --page-base: #050706;
+}
+
+/* ==========================================================================
+   BASE
+   ========================================================================== */
+@layer base {
+    html {
+        font-family: 'Nunito', system-ui, -apple-system, sans-serif;
+        font-optical-sizing: auto;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        text-rendering: optimizeLegibility;
+        color-scheme: light;
+    }
+
+    html.dark {
+        color-scheme: dark;
+    }
+
+    body {
+        min-height: 100vh;
+        color: var(--foreground);
+        background-color: var(--page-base);
+        /* Manchas de color suaves: dan "materia" al cristal */
+        background-image:
+            radial-gradient(60rem 40rem at 8% -10%, var(--ambient-1), transparent 60%),
+            radial-gradient(50rem 36rem at 105% 10%, var(--ambient-2), transparent 60%),
+            radial-gradient(56rem 40rem at 40% 115%, var(--ambient-3), transparent 60%);
+        background-attachment: fixed;
+        background-repeat: no-repeat;
+    }
+
+    ::selection {
+        background: var(--restro-green-10);
+        color: var(--foreground);
+    }
+
+    /* Foco visible y elegante */
+    :focus-visible {
+        outline: 2px solid var(--restro-green);
+        outline-offset: 2px;
+        border-radius: var(--radius-sm);
+    }
+}
+
+/* ==========================================================================
+   SCROLLBAR (fina, translúcida)
+   ========================================================================== */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: rgba(136, 136, 136, 0.35);
+    border-radius: var(--radius-pill);
+    border: 1px solid transparent;
+    background-clip: padding-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: rgba(136, 136, 136, 0.6);
+    background-clip: padding-box;
+}
+
+* {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(136, 136, 136, 0.4) transparent;
+}
+
+/* ==========================================================================
+   COMPONENTES LIQUID GLASS
+   Uso: <div class="glass">, <div class="glass glass-tint glass-interactive">
+   ========================================================================== */
+@layer components {
+
+    /* Superficie base de cristal */
+    .glass {
+        position: relative;
+        background: var(--glass-bg);
+        -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+        backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+        border: 1px solid var(--glass-border);
+        border-radius: var(--radius-lg);
+        box-shadow:
+            var(--shadow-glass),
+            inset 0 1px 0 var(--glass-highlight),
+            inset 0 -1px 0 rgba(255, 255, 255, 0.06),
+            0 0 0 0.5px var(--glass-border-outer);
+        isolation: isolate;
+    }
+
+    /* Brillo especular superior, como el borde de una lente */
+    .glass::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        pointer-events: none;
+        z-index: -1;
+        background:
+            linear-gradient(155deg,
+                rgba(255, 255, 255, 0.45) 0%,
+                rgba(255, 255, 255, 0.08) 28%,
+                rgba(255, 255, 255, 0) 55%,
+                rgba(255, 255, 255, 0.06) 100%);
+        opacity: 0.9;
+    }
+
+    .dark .glass::before {
+        background:
+            linear-gradient(155deg,
+                rgba(255, 255, 255, 0.14) 0%,
+                rgba(255, 255, 255, 0.03) 28%,
+                rgba(255, 255, 255, 0) 55%,
+                rgba(255, 255, 255, 0.03) 100%);
+    }
+
+    /* Variantes */
+    .glass-strong {
+        background: var(--glass-bg-strong);
+    }
+
+    .glass-tint {
+        background:
+            linear-gradient(var(--glass-bg-tint), var(--glass-bg-tint)),
+            var(--glass-bg);
+    }
+
+    .glass-pill {
+        border-radius: var(--radius-pill);
+    }
+
+    .glass-sm {
+        border-radius: var(--radius-sm);
+    }
+
+    .glass-md {
+        border-radius: var(--radius-md);
+    }
+
+    /* Interactivo: se eleva y gana luz al pasar el cursor */
+    .glass-interactive {
+        cursor: pointer;
+        transition:
+            transform var(--dur-base) var(--ease-spring),
+            box-shadow var(--dur-base) var(--ease-spring),
+            background var(--dur-fast) ease;
+    }
+
+    .glass-interactive:hover {
+        transform: translateY(-2px) scale(1.005);
+        box-shadow:
+            var(--shadow-glass-hover),
+            inset 0 1px 0 var(--glass-highlight),
+            0 0 0 0.5px var(--glass-border-outer);
+    }
+
+    .glass-interactive:active {
+        transform: translateY(0) scale(0.985);
+        transition-duration: var(--dur-fast);
+    }
+
+    /* Tarjeta lista para usar */
+    .glass-card {
+        @apply glass;
+        padding: 1.25rem;
+    }
+
+    /* Botón de cristal */
+    .glass-button {
+        @apply glass glass-pill glass-interactive;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        padding: 0.6rem 1.25rem;
+        font-weight: 700;
+        color: var(--foreground);
+        box-shadow:
+            0 1px 2px rgb(var(--glass-shadow-color) / 0.15),
+            0 6px 16px -6px rgb(var(--glass-shadow-color) / 0.25),
+            inset 0 1px 0 var(--glass-highlight),
+            0 0 0 0.5px var(--glass-border-outer);
+    }
+
+    /* Botón principal verde, tipo gota líquida */
+    .glass-button-primary {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        padding: 0.65rem 1.4rem;
+        font-weight: 700;
+        color: #fff;
+        border-radius: var(--radius-pill);
+        border: 1px solid rgba(255, 255, 255, 0.35);
+        background:
+            linear-gradient(180deg, rgba(255, 255, 255, 0.35) 0%, rgba(255, 255, 255, 0) 55%),
+            var(--restro-green);
+        -webkit-backdrop-filter: blur(10px) saturate(160%);
+        backdrop-filter: blur(10px) saturate(160%);
+        box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.6),
+            inset 0 -2px 6px rgba(0, 0, 0, 0.12),
+            0 8px 20px -6px color-mix(in srgb, var(--restro-green) 70%, transparent);
+        text-shadow: 0 1px 1px rgba(0, 0, 0, 0.18);
+        transition:
+            transform var(--dur-base) var(--ease-spring),
+            box-shadow var(--dur-base) var(--ease-spring),
+            filter var(--dur-fast) ease;
+    }
+
+    .glass-button-primary:hover {
+        transform: translateY(-1px);
+        filter: brightness(1.06) saturate(1.05);
+        box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.7),
+            inset 0 -2px 6px rgba(0, 0, 0, 0.12),
+            0 12px 28px -6px color-mix(in srgb, var(--restro-green) 80%, transparent);
+    }
+
+    .glass-button-primary:active {
+        transform: scale(0.97);
+    }
+
+    .glass-button-primary:disabled,
+    .glass-button:disabled {
+        opacity: 0.5;
+        pointer-events: none;
+        filter: grayscale(0.3);
+    }
+
+    /* Campos de formulario */
+    .glass-input {
+        width: 100%;
+        padding: 0.7rem 1rem;
+        color: var(--foreground);
+        background: var(--glass-bg);
+        -webkit-backdrop-filter: blur(12px) saturate(160%);
+        backdrop-filter: blur(12px) saturate(160%);
+        border: 1px solid var(--glass-border);
+        border-radius: var(--radius-md);
+        box-shadow:
+            inset 0 1px 2px rgb(var(--glass-shadow-color) / 0.12),
+            0 0 0 0.5px var(--glass-border-outer);
+        transition: box-shadow var(--dur-base) var(--ease-spring), border-color var(--dur-fast) ease;
+    }
+
+    .glass-input::placeholder {
+        color: var(--restro-text);
+        opacity: 0.7;
+    }
+
+    .glass-input:focus {
+        outline: none;
+        border-color: var(--restro-green);
+        box-shadow:
+            inset 0 1px 2px rgb(var(--glass-shadow-color) / 0.1),
+            0 0 0 4px var(--restro-green-10),
+            0 0 0 0.5px var(--restro-green);
+    }
+
+    /* Barra de navegación / header flotante */
+    .glass-nav {
+        @apply glass;
+        position: sticky;
+        top: 0.75rem;
+        z-index: 50;
+        margin: 0.75rem;
+        border-radius: var(--radius-pill);
+        padding: 0.5rem 1rem;
+    }
+
+    /* Modal / panel */
+    .glass-modal {
+        @apply glass glass-strong;
+        --glass-blur: 36px;
+        border-radius: var(--radius-lg);
+        box-shadow:
+            0 2px 4px rgb(var(--glass-shadow-color) / 0.12),
+            0 30px 80px -20px rgb(var(--glass-shadow-color) / 0.45),
+            inset 0 1px 0 var(--glass-highlight),
+            0 0 0 0.5px var(--glass-border-outer);
+    }
+
+    .glass-backdrop {
+        background: rgba(10, 20, 10, 0.28);
+        -webkit-backdrop-filter: blur(6px);
+        backdrop-filter: blur(6px);
+    }
+
+    /* Chip / badge */
+    .glass-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        padding: 0.2rem 0.7rem;
+        font-size: 0.8rem;
+        font-weight: 700;
+        color: var(--restro-superadmin-text-green);
+        background: var(--restro-green-10);
+        border: 1px solid color-mix(in srgb, var(--restro-green) 30%, transparent);
+        border-radius: var(--radius-pill);
+        -webkit-backdrop-filter: blur(8px);
+        backdrop-filter: blur(8px);
+    }
+
+    /* Divisor sutil de cristal */
+    .glass-divider {
+        height: 1px;
+        border: 0;
+        background: linear-gradient(90deg,
+                transparent,
+                var(--glass-border-outer),
+                transparent);
+    }
+}
+
+/* ==========================================================================
+   SCROLL HORIZONTAL CON DESVANECIDO
+   ========================================================================== */
+.custom-scroll-wrapper {
+    position: relative;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scroll-behavior: smooth;
+}
+
+.custom-scroll-wrapper::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 56px;
+    height: 100%;
+    background: linear-gradient(to left, var(--scroll-wrapper-start), var(--scroll-wrapper-end));
+    z-index: 2;
+    pointer-events: none;
+}
+
+/* ==========================================================================
+   UTILIDADES
+   ========================================================================== */
+.outline-text {
+    text-shadow:
+        1px 1px 0 #000,
+        -1px -1px 0 #000,
+        1px -1px 0 #000,
+        -1px 1px 0 #000,
+        1px 1px 0 #000;
+}
+
+/* Texto con relieve suave sobre cristal (alternativa moderna a outline-text) */
+.glass-text {
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 0 12px rgba(0, 0, 0, 0.12);
+}
+
+.react-hot-toast {
+    z-index: 99999 !important;
+}
+
+/* Toasts con look de cristal */
+.react-hot-toast>div,
+div[role="status"].go3958317564 {
+    background: var(--glass-bg-strong) !important;
+    color: var(--foreground) !important;
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+    backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-pill) !important;
+    box-shadow: var(--shadow-glass), inset 0 1px 0 var(--glass-highlight);
+}
+
+/* ==========================================================================
+   FALLBACKS Y ACCESIBILIDAD
+   ========================================================================== */
+
+/* Navegadores sin backdrop-filter: fondo más opaco para mantener legibilidad */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+
+    .glass,
+    .glass-input,
+    .glass-chip {
+        background: var(--glass-bg-strong);
+    }
+}
+
+/* Usuarios que piden menos transparencia */
+@media (prefers-reduced-transparency: reduce) {
+
+    .glass,
+    .glass-input,
+    .glass-nav,
+    .glass-modal {
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+        background: var(--glass-bg-strong);
+    }
+}
+
+/* Usuarios que piden menos movimiento */
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+
+    .glass-interactive:hover,
+    .glass-button-primary:hover {
+        transform: none;
+    }
+}
+
+/* Alto contraste: bordes más marcados */
+@media (prefers-contrast: more) {
+    .glass {
+        border-color: var(--foreground);
+    }
+}
+
+/* ==========================================================================
+   GLASS SCOPE
+   Aplica el cristal a cualquier tarjeta que use bg-card dentro de una zona
+   marcada con .glass-scope (p. ej. los widgets del dashboard), sin tener que
+   editar cada componente.
+   ========================================================================== */
+.glass-scope .bg-card {
+    position: relative;
+    background: var(--glass-bg);
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+    backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+    border-color: var(--glass-border);
+    border-radius: var(--radius-lg);
+    box-shadow:
+        var(--shadow-glass),
+        inset 0 1px 0 var(--glass-highlight),
+        0 0 0 0.5px var(--glass-border-outer);
+    transition:
+        transform var(--dur-base) var(--ease-spring),
+        box-shadow var(--dur-base) var(--ease-spring);
+}
+
+.glass-scope .bg-card:hover {
+    box-shadow:
+        var(--shadow-glass-hover),
+        inset 0 1px 0 var(--glass-highlight),
+        0 0 0 0.5px var(--glass-border-outer);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+    .glass-scope .bg-card {
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+        background: var(--glass-bg-strong);
+    }
+}
+@import url('https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,200..1000;1,200..1000&display=swap');
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ==========================================================================
+   TOKENS
+   Se mantienen todos los nombres --restro-* originales para no romper nada.
+   ========================================================================== */
+:root {
+    /* --- Originales (compatibilidad) --- */
+    --background: #fff;
+    --foreground: #000;
+    --restro-green-light: #ECF1EB;
+    --restro-green: #70B56A;
+    --restro-green-10: #70b56a18;
+    --restro-border-green: #DCE7DB;
+    --restro-text: #6b7280;
+    --restro-gray: #f3f4f6;
+    --restro-ring: #000;
+    --restro-bg-gray: #f3f4f6;
+    --restro-card-bg: #f3f4f6;
+    --restro-button-hover: #e5e6e8;
+    --restro-green-button-hover: #629c5d;
+    --restro-red: #f87171;
+    --restro-red-hover: #fee2e2;
+    --restro-yellow: #f4d6a1;
+    --restro-bg-yellow: #a23ca6;
+    --restro-yellow-hover: #e1920a;
+    --restro-checkbox: #e5e6e8;
+
+    --restro-green-dark: #243922;
+    --restro-border-green-light: #dce7db;
+    --restro-superadmin-widget-bg: #bedc74;
+    --restro-superadmin-text-green: #387f39;
+    --restro-superadmin-text-black: #444444;
+
+    --scroll-wrapper-start: rgba(255, 255, 255, 1);
+    --scroll-wrapper-end: rgba(255, 255, 255, 0);
+
+    /* --- Liquid Glass --- */
+    --glass-bg: rgba(255, 255, 255, 0.55);
+    --glass-bg-strong: rgba(255, 255, 255, 0.78);
+    --glass-bg-tint: rgba(112, 181, 106, 0.14);
+    --glass-border: rgba(255, 255, 255, 0.7);
+    --glass-border-outer: rgba(20, 40, 20, 0.08);
+    --glass-highlight: rgba(255, 255, 255, 0.95);
+    --glass-shadow-color: 120 140 120;
+    --glass-blur: 22px;
+    --glass-saturate: 180%;
+
+    /* Fondo ambiental detrás del cristal (sin él, el blur no luce) */
+    --ambient-1: rgba(112, 181, 106, 0.28);
+    --ambient-2: rgba(190, 220, 116, 0.30);
+    --ambient-3: rgba(120, 190, 220, 0.20);
+    --page-base: #f4f7f3;
+
+    /* Radios, sombras y movimiento */
+    --radius-sm: 12px;
+    --radius-md: 18px;
+    --radius-lg: 26px;
+    --radius-pill: 999px;
+
+    --shadow-glass:
+        0 1px 1px rgb(var(--glass-shadow-color) / 0.10),
+        0 8px 24px -6px rgb(var(--glass-shadow-color) / 0.22),
+        0 24px 48px -16px rgb(var(--glass-shadow-color) / 0.18);
+    --shadow-glass-hover:
+        0 2px 2px rgb(var(--glass-shadow-color) / 0.12),
+        0 14px 32px -8px rgb(var(--glass-shadow-color) / 0.28),
+        0 32px 64px -20px rgb(var(--glass-shadow-color) / 0.22);
+
+    --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+    --dur-fast: 160ms;
+    --dur-base: 280ms;
+}
+
+.dark {
+    /* --- Originales (compatibilidad) --- */
+    --background: #000;
+    --foreground: #fff;
+    --restro-green-light: #121212;
+    --restro-green: #2e7746;
+    --restro-green-10: #2e774625;
+    --restro-border-green: #333333;
+    --restro-text: #F0F0F0;
+    --restro-gray: #232323;
+    --restro-ring: #888;
+    --restro-bg-gray: #242526;
+    --restro-card-bg: #121212;
+    --restro-button-hover: #353535;
+    --restro-green-button-hover: #205331;
+    --restro-red: #dc2626;
+    --restro-red-hover: #fecaca;
+    --restro-yellow: #f0a523;
+    --restro-bg-yellow: #fef9c3;
+    --restro-yellow-hover: #dbb743;
+    --restro-checkbox: #242526;
+
+    --restro-green-dark: #333333;
+    --restro-border-green-light: #222222;
+    --restro-superadmin-widget-bg: #bedc74;
+    --restro-superadmin-text-green: #387f39;
+    --restro-superadmin-text-black: #444444;
+
+    --scroll-wrapper-start: rgba(0, 0, 0, 1);
+    --scroll-wrapper-end: rgba(0, 0, 0, 0);
+
+    /* --- Liquid Glass (dark) --- */
+    --glass-bg: rgba(28, 30, 29, 0.50);
+    --glass-bg-strong: rgba(22, 24, 23, 0.78);
+    --glass-bg-tint: rgba(46, 119, 70, 0.22);
+    --glass-border: rgba(255, 255, 255, 0.14);
+    --glass-border-outer: rgba(0, 0, 0, 0.5);
+    --glass-highlight: rgba(255, 255, 255, 0.22);
+    --glass-shadow-color: 0 0 0;
+
+    --ambient-1: rgba(46, 119, 70, 0.38);
+    --ambient-2: rgba(110, 140, 60, 0.20);
+    --ambient-3: rgba(40, 90, 130, 0.22);
+    --page-base: #050706;
+}
+
+/* ==========================================================================
+   BASE
+   ========================================================================== */
+@layer base {
+    html {
+        font-family: 'Nunito', system-ui, -apple-system, sans-serif;
+        font-optical-sizing: auto;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        text-rendering: optimizeLegibility;
+        color-scheme: light;
+    }
+
+    html.dark {
+        color-scheme: dark;
+    }
+
+    body {
+        min-height: 100vh;
+        color: var(--foreground);
+        background-color: var(--page-base);
+        /* Manchas de color suaves: dan "materia" al cristal */
+        background-image:
+            radial-gradient(60rem 40rem at 8% -10%, var(--ambient-1), transparent 60%),
+            radial-gradient(50rem 36rem at 105% 10%, var(--ambient-2), transparent 60%),
+            radial-gradient(56rem 40rem at 40% 115%, var(--ambient-3), transparent 60%);
+        background-attachment: fixed;
+        background-repeat: no-repeat;
+    }
+
+    ::selection {
+        background: var(--restro-green-10);
+        color: var(--foreground);
+    }
+
+    /* Foco visible y elegante */
+    :focus-visible {
+        outline: 2px solid var(--restro-green);
+        outline-offset: 2px;
+        border-radius: var(--radius-sm);
+    }
+}
+
+/* ==========================================================================
+   SCROLLBAR (fina, translúcida)
+   ========================================================================== */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: rgba(136, 136, 136, 0.35);
+    border-radius: var(--radius-pill);
+    border: 1px solid transparent;
+    background-clip: padding-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: rgba(136, 136, 136, 0.6);
+    background-clip: padding-box;
+}
+
+* {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(136, 136, 136, 0.4) transparent;
+}
+
+/* ==========================================================================
+   COMPONENTES LIQUID GLASS
+   Uso: <div class="glass">, <div class="glass glass-tint glass-interactive">
+   ========================================================================== */
+@layer components {
+
+    /* Superficie base de cristal */
+    .glass {
+        position: relative;
+        background: var(--glass-bg);
+        -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+        backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+        border: 1px solid var(--glass-border);
+        border-radius: var(--radius-lg);
+        box-shadow:
+            var(--shadow-glass),
+            inset 0 1px 0 var(--glass-highlight),
+            inset 0 -1px 0 rgba(255, 255, 255, 0.06),
+            0 0 0 0.5px var(--glass-border-outer);
+        isolation: isolate;
+    }
+
+    /* Brillo especular superior, como el borde de una lente */
+    .glass::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        pointer-events: none;
+        z-index: -1;
+        background:
+            linear-gradient(155deg,
+                rgba(255, 255, 255, 0.45) 0%,
+                rgba(255, 255, 255, 0.08) 28%,
+                rgba(255, 255, 255, 0) 55%,
+                rgba(255, 255, 255, 0.06) 100%);
+        opacity: 0.9;
+    }
+
+    .dark .glass::before {
+        background:
+            linear-gradient(155deg,
+                rgba(255, 255, 255, 0.14) 0%,
+                rgba(255, 255, 255, 0.03) 28%,
+                rgba(255, 255, 255, 0) 55%,
+                rgba(255, 255, 255, 0.03) 100%);
+    }
+
+    /* Variantes */
+    .glass-strong {
+        background: var(--glass-bg-strong);
+    }
+
+    .glass-tint {
+        background:
+            linear-gradient(var(--glass-bg-tint), var(--glass-bg-tint)),
+            var(--glass-bg);
+    }
+
+    .glass-pill {
+        border-radius: var(--radius-pill);
+    }
+
+    .glass-sm {
+        border-radius: var(--radius-sm);
+    }
+
+    .glass-md {
+        border-radius: var(--radius-md);
+    }
+
+    /* Interactivo: se eleva y gana luz al pasar el cursor */
+    .glass-interactive {
+        cursor: pointer;
+        transition:
+            transform var(--dur-base) var(--ease-spring),
+            box-shadow var(--dur-base) var(--ease-spring),
+            background var(--dur-fast) ease;
+    }
+
+    .glass-interactive:hover {
+        transform: translateY(-2px) scale(1.005);
+        box-shadow:
+            var(--shadow-glass-hover),
+            inset 0 1px 0 var(--glass-highlight),
+            0 0 0 0.5px var(--glass-border-outer);
+    }
+
+    .glass-interactive:active {
+        transform: translateY(0) scale(0.985);
+        transition-duration: var(--dur-fast);
+    }
+
+    /* Tarjeta lista para usar */
+    .glass-card {
+        @apply glass;
+        padding: 1.25rem;
+    }
+
+    /* Botón de cristal */
+    .glass-button {
+        @apply glass glass-pill glass-interactive;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        padding: 0.6rem 1.25rem;
+        font-weight: 700;
+        color: var(--foreground);
+        box-shadow:
+            0 1px 2px rgb(var(--glass-shadow-color) / 0.15),
+            0 6px 16px -6px rgb(var(--glass-shadow-color) / 0.25),
+            inset 0 1px 0 var(--glass-highlight),
+            0 0 0 0.5px var(--glass-border-outer);
+    }
+
+    /* Botón principal verde, tipo gota líquida */
+    .glass-button-primary {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        padding: 0.65rem 1.4rem;
+        font-weight: 700;
+        color: #fff;
+        border-radius: var(--radius-pill);
+        border: 1px solid rgba(255, 255, 255, 0.35);
+        background:
+            linear-gradient(180deg, rgba(255, 255, 255, 0.35) 0%, rgba(255, 255, 255, 0) 55%),
+            var(--restro-green);
+        -webkit-backdrop-filter: blur(10px) saturate(160%);
+        backdrop-filter: blur(10px) saturate(160%);
+        box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.6),
+            inset 0 -2px 6px rgba(0, 0, 0, 0.12),
+            0 8px 20px -6px color-mix(in srgb, var(--restro-green) 70%, transparent);
+        text-shadow: 0 1px 1px rgba(0, 0, 0, 0.18);
+        transition:
+            transform var(--dur-base) var(--ease-spring),
+            box-shadow var(--dur-base) var(--ease-spring),
+            filter var(--dur-fast) ease;
+    }
+
+    .glass-button-primary:hover {
+        transform: translateY(-1px);
+        filter: brightness(1.06) saturate(1.05);
+        box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.7),
+            inset 0 -2px 6px rgba(0, 0, 0, 0.12),
+            0 12px 28px -6px color-mix(in srgb, var(--restro-green) 80%, transparent);
+    }
+
+    .glass-button-primary:active {
+        transform: scale(0.97);
+    }
+
+    .glass-button-primary:disabled,
+    .glass-button:disabled {
+        opacity: 0.5;
+        pointer-events: none;
+        filter: grayscale(0.3);
+    }
+
+    /* Campos de formulario */
+    .glass-input {
+        width: 100%;
+        padding: 0.7rem 1rem;
+        color: var(--foreground);
+        background: var(--glass-bg);
+        -webkit-backdrop-filter: blur(12px) saturate(160%);
+        backdrop-filter: blur(12px) saturate(160%);
+        border: 1px solid var(--glass-border);
+        border-radius: var(--radius-md);
+        box-shadow:
+            inset 0 1px 2px rgb(var(--glass-shadow-color) / 0.12),
+            0 0 0 0.5px var(--glass-border-outer);
+        transition: box-shadow var(--dur-base) var(--ease-spring), border-color var(--dur-fast) ease;
+    }
+
+    .glass-input::placeholder {
+        color: var(--restro-text);
+        opacity: 0.7;
+    }
+
+    .glass-input:focus {
+        outline: none;
+        border-color: var(--restro-green);
+        box-shadow:
+            inset 0 1px 2px rgb(var(--glass-shadow-color) / 0.1),
+            0 0 0 4px var(--restro-green-10),
+            0 0 0 0.5px var(--restro-green);
+    }
+
+    /* Barra de navegación / header flotante */
+    .glass-nav {
+        @apply glass;
+        position: sticky;
+        top: 0.75rem;
+        z-index: 50;
+        margin: 0.75rem;
+        border-radius: var(--radius-pill);
+        padding: 0.5rem 1rem;
+    }
+
+    /* Modal / panel */
+    .glass-modal {
+        @apply glass glass-strong;
+        --glass-blur: 36px;
+        border-radius: var(--radius-lg);
+        box-shadow:
+            0 2px 4px rgb(var(--glass-shadow-color) / 0.12),
+            0 30px 80px -20px rgb(var(--glass-shadow-color) / 0.45),
+            inset 0 1px 0 var(--glass-highlight),
+            0 0 0 0.5px var(--glass-border-outer);
+    }
+
+    .glass-backdrop {
+        background: rgba(10, 20, 10, 0.28);
+        -webkit-backdrop-filter: blur(6px);
+        backdrop-filter: blur(6px);
+    }
+
+    /* Chip / badge */
+    .glass-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        padding: 0.2rem 0.7rem;
+        font-size: 0.8rem;
+        font-weight: 700;
+        color: var(--restro-superadmin-text-green);
+        background: var(--restro-green-10);
+        border: 1px solid color-mix(in srgb, var(--restro-green) 30%, transparent);
+        border-radius: var(--radius-pill);
+        -webkit-backdrop-filter: blur(8px);
+        backdrop-filter: blur(8px);
+    }
+
+    /* Divisor sutil de cristal */
+    .glass-divider {
+        height: 1px;
+        border: 0;
+        background: linear-gradient(90deg,
+                transparent,
+                var(--glass-border-outer),
+                transparent);
+    }
+}
+
+/* ==========================================================================
+   SCROLL HORIZONTAL CON DESVANECIDO
+   ========================================================================== */
+.custom-scroll-wrapper {
+    position: relative;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scroll-behavior: smooth;
+}
+
+.custom-scroll-wrapper::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 56px;
+    height: 100%;
+    background: linear-gradient(to left, var(--scroll-wrapper-start), var(--scroll-wrapper-end));
+    z-index: 2;
+    pointer-events: none;
+}
+
+/* ==========================================================================
+   UTILIDADES
+   ========================================================================== */
+.outline-text {
+    text-shadow:
+        1px 1px 0 #000,
+        -1px -1px 0 #000,
+        1px -1px 0 #000,
+        -1px 1px 0 #000,
+        1px 1px 0 #000;
+}
+
+/* Texto con relieve suave sobre cristal (alternativa moderna a outline-text) */
+.glass-text {
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 0 12px rgba(0, 0, 0, 0.12);
+}
+
+.react-hot-toast {
+    z-index: 99999 !important;
+}
+
+/* Toasts con look de cristal */
+.react-hot-toast>div,
+div[role="status"].go3958317564 {
+    background: var(--glass-bg-strong) !important;
+    color: var(--foreground) !important;
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+    backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-pill) !important;
+    box-shadow: var(--shadow-glass), inset 0 1px 0 var(--glass-highlight);
+}
+
+/* ==========================================================================
+   FALLBACKS Y ACCESIBILIDAD
+   ========================================================================== */
+
+/* Navegadores sin backdrop-filter: fondo más opaco para mantener legibilidad */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+
+    .glass,
+    .glass-input,
+    .glass-chip {
+        background: var(--glass-bg-strong);
+    }
+}
+
+/* Usuarios que piden menos transparencia */
+@media (prefers-reduced-transparency: reduce) {
+
+    .glass,
+    .glass-input,
+    .glass-nav,
+    .glass-modal {
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+        background: var(--glass-bg-strong);
+    }
+}
+
+/* Usuarios que piden menos movimiento */
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+
+    .glass-interactive:hover,
+    .glass-button-primary:hover {
+        transform: none;
+    }
+}
+
+/* Alto contraste: bordes más marcados */
+@media (prefers-contrast: more) {
+    .glass {
+        border-color: var(--foreground);
+    }
+}
+
+/* ==========================================================================
+   GLASS SCOPE
+   Aplica el cristal a cualquier tarjeta que use bg-card dentro de una zona
+   marcada con .glass-scope (p. ej. los widgets del dashboard), sin tener que
+   editar cada componente.
+   ========================================================================== */
+.glass-scope .bg-card {
+    position: relative;
+    background: var(--glass-bg);
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+    backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+    border-color: var(--glass-border);
+    border-radius: var(--radius-lg);
+    box-shadow:
+        var(--shadow-glass),
+        inset 0 1px 0 var(--glass-highlight),
+        0 0 0 0.5px var(--glass-border-outer);
+    transition:
+        transform var(--dur-base) var(--ease-spring),
+        box-shadow var(--dur-base) var(--ease-spring);
+}
+
+.glass-scope .bg-card:hover {
+    box-shadow:
+        var(--shadow-glass-hover),
+        inset 0 1px 0 var(--glass-highlight),
+        0 0 0 0.5px var(--glass-border-outer);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+    .glass-scope .bg-card {
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+        background: var(--glass-bg-strong);
+    }
+}
