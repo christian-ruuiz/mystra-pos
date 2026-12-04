@@ -1,39 +1,42 @@
-import React, { useEffect } from "react";
+
+import React, { useEffect, useState } from "react";
 import { toast } from "react-hot-toast";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+
 import { isRestroUserAuthenticated } from "../../helpers/AuthStatus";
 import {
   getUserDetailsInLocalStorage,
   saveUserDetailsInLocalStorage,
 } from "../../helpers/UserDetails";
 import { signIn } from "../../controllers/superadmin.controller";
-import { useTheme } from "../../contexts/ThemeContext";
 
 export default function SuperAdminLoginPage() {
   const { t } = useTranslation();
-  const { theme } = useTheme();
   const navigate = useNavigate();
 
+  const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [focusedField, setFocusedField] = useState("");
+
   useEffect(() => {
-    const restroAuthenticated = isRestroUserAuthenticated();
-    if (restroAuthenticated) {
+    const authenticated = isRestroUserAuthenticated();
+
+    if (authenticated) {
       const user = getUserDetailsInLocalStorage();
-      if (!user) return;
-      const { role } = user;
-      if (role == "superadmin") {
-        navigate("/superadmin/dashboard/home", {
-          replace: true,
-        });
-        return;
+
+      if (user?.role === "superadmin") {
+        navigate("/superadmin/dashboard/home", { replace: true });
       }
     }
-  }, []);
+  }, [navigate]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    const username = e.target.username.value;
+    if (loading) return;
+
+    const username = e.target.username.value.trim();
     const password = e.target.password.value;
 
     if (!username) {
@@ -48,122 +51,273 @@ export default function SuperAdminLoginPage() {
       return;
     }
 
-    try {
-      toast.loading(t("superadmin_login.loading_message"));
+    setLoading(true);
+    const toastId = toast.loading(t("superadmin_login.loading_message"));
 
+    try {
       const res = await signIn(username, password);
 
-      if (res.status == 200) {
-        toast.dismiss();
-        toast.success(t("superadmin_login.success_message"));
-
+      if (res.status === 200) {
         const user = res.data.user;
+
         saveUserDetailsInLocalStorage(user);
 
-        const { role } = getUserDetailsInLocalStorage();
-        navigate("/superadmin/dashboard/home", {
-          replace: true,
+        toast.success(t("superadmin_login.success_message"), {
+          id: toastId,
         });
-        return;
-      } else {
-        const message = res.data.message;
-        toast.dismiss();
-        toast.error(message);
+
+        if (user?.role === "superadmin") {
+          navigate("/superadmin/dashboard/home", {
+            replace: true,
+          });
+        } else {
+          toast.error("Esta cuenta no tiene permisos de superadministrador.");
+        }
+
         return;
       }
-    } catch (error) {
-      console.error(error);
-      const message =
-        error?.response?.data?.message || t("superadmin_login.error_message");
 
-      toast.dismiss();
-      toast.error(message);
-      return;
+      toast.error(
+        res.data?.message || t("superadmin_login.error_message"),
+        { id: toastId }
+      );
+    } catch (error) {
+      console.error("MYSTRA authentication error:", error);
+
+      toast.error(
+        error?.response?.data?.message ||
+          t("superadmin_login.error_message"),
+        { id: toastId }
+      );
+    } finally {
+      setLoading(false);
     }
   };
 
   return (
-    <div className="relative overflow-x-hidden md:overflow-hidden bg-restro-green-light dark:bg-restro-card-bg">
-      <img
-        src="/assets/circle_illustration.svg"
-        alt="illustration"
-        className={`absolute w-96 lg:w-[1024px] h-96 lg:h-[1024px] lg:-bottom-96 lg:-right-52 -right-36 ${
-          theme === "black" ? "opacity-80" : ""
-        }`}
-      />
+    <main className="relative min-h-screen overflow-hidden bg-[#080808] text-white selection:bg-[#a51f2b]/40">
 
-      <div className="flex flex-col md:flex-row items-center justify-end md:justify-between gap-10 h-screen container mx-auto px-4 md:px-0 py-4 md:py-0 relative lg:px-12">
-        <div>
-          <h3 className="text-2xl lg:text-6xl font-black text-restro-green-dark dark:text-restro-green-dark-mode">
-            {t("superadmin_login.title")}
-          </h3>
-          <h3
-            className={`text-2xl lg:text-6xl font-black outline-text ${
-              theme === "black" ? "text-restro-green" : "text-restro-green-dark"
-            }`}
-          >
-            {t("superadmin_login.login")}.
-          </h3>
+      {/* Background atmosphere */}
+      <div className="pointer-events-none absolute inset-0 overflow-hidden">
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_75%_45%,rgba(120,20,30,0.10),transparent_45%)]" />
+
+        <div className="absolute -top-60 -right-40 h-[600px] w-[600px] rounded-full border border-white/[0.035]" />
+
+        <div className="absolute -top-40 -right-20 h-[440px] w-[440px] rounded-full border border-white/[0.035]" />
+
+        <div className="absolute -bottom-80 -left-40 h-[650px] w-[650px] rounded-full border border-white/[0.025]" />
+
+        <div className="absolute inset-0 opacity-[0.025] [background-image:linear-gradient(rgba(255,255,255,0.4)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.4)_1px,transparent_1px)] [background-size:80px_80px]" />
+
+        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-black/50" />
+      </div>
+
+      {/* Header */}
+      <header className="relative z-10 flex items-center justify-between px-6 py-6 sm:px-10 lg:px-16">
+        <div className="flex items-center gap-3">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/[0.045]">
+            <span className="text-xl font-black tracking-tighter">M</span>
+          </div>
+
+          <div className="flex flex-col">
+            <span className="text-sm font-bold tracking-[0.28em]">
+              MYSTRA
+            </span>
+            <span className="text-[9px] uppercase tracking-[0.22em] text-white/35">
+              Point of sale
+            </span>
+          </div>
         </div>
 
-        <div
-          className={`bg-white dark:bg-black border ${
-            theme === "black"
-              ? "border-restro-border-green"
-              : "border-restro-green-light"
-          } rounded-2xl px-8 py-8 w-full sm:w-96 mx-8 sm:mx-0 shadow-2xl`}
-        >
-          <div className="flex items-center justify-between">
-            <div
-              className={`text-xl font-medium ${
-                theme === "black" ? "text-foreground" : "text-restro-green-dark"
-              }`}
-            >
-              {t("superadmin_login.login")}
+        <div className="hidden items-center gap-2 sm:flex">
+          <span className="h-1.5 w-1.5 rounded-full bg-[#a51f2b] shadow-[0_0_10px_rgba(165,31,43,0.8)]" />
+          <span className="text-[10px] uppercase tracking-[0.2em] text-white/40">
+            Private access
+          </span>
+        </div>
+      </header>
+
+      {/* Main */}
+      <section className="relative z-10 mx-auto flex min-h-[calc(100vh-90px)] max-w-7xl items-center justify-center px-5 pb-20 pt-8 lg:px-12">
+
+        <div className="grid w-full max-w-5xl items-center gap-16 lg:grid-cols-[1fr_430px] lg:gap-24">
+
+          {/* Editorial section */}
+          <div className="hidden lg:block">
+            <div className="mb-8 flex items-center gap-3">
+              <span className="h-px w-10 bg-[#a51f2b]" />
+              <span className="text-[10px] font-semibold uppercase tracking-[0.3em] text-white/45">
+                Control your ecosystem
+              </span>
             </div>
-            <div>
-              <img src={theme === "black" ? "https://crwebstudio.es/logo.png" : "https://crwebstudio.es/logo.png"} className="h-16" />
+
+            <h1 className="max-w-xl text-6xl font-semibold leading-[1.05] tracking-[-0.065em] xl:text-7xl">
+              Everything
+              <br />
+              under
+              <br />
+              <span className="text-white/35">control.</span>
+            </h1>
+
+            <p className="mt-8 max-w-sm text-sm leading-7 text-white/40">
+              Your operations. Your intelligence. Your ecosystem.
+              A single space to manage everything that matters.
+            </p>
+
+            <div className="mt-14 flex items-center gap-5">
+              <div className="h-px w-12 bg-white/15" />
+              <span className="text-[10px] uppercase tracking-[0.25em] text-white/25">
+                MYSTRA / MANAGEMENT SYSTEM
+              </span>
             </div>
           </div>
 
-          <form className="mt-6" onSubmit={handleSubmit}>
-            <div>
-              <label htmlFor="username" className="text-restro-text">
-                {t("superadmin_login.email_label")}
-              </label>
-              <input
-                type="email"
-                id="username"
-                name="username"
-                required
-                placeholder={t("superadmin_login.email_placeholder")}
-                className="mt-1 block w-full px-4 py-3 rounded-xl outline-none focus-visible:ring-1 bg-restro-gray text-restro-text focus-visible:ring-restro-ring"
-              />
+          {/* Login card */}
+          <div className="w-full max-w-[430px] justify-self-center">
+
+            <div className="mb-8 lg:hidden">
+              <div className="mb-5 text-[10px] uppercase tracking-[0.28em] text-white/35">
+                MYSTRA / PRIVATE AREA
+              </div>
+
+              <h1 className="text-4xl font-semibold tracking-[-0.055em]">
+                Welcome back<span className="text-[#a51f2b]">.</span>
+              </h1>
             </div>
 
-            <div className="mt-4">
-              <label htmlFor="password" className="text-restro-text">
-                {t("superadmin_login.password_label")}
-              </label>
-              <input
-                type="password"
-                id="password"
-                name="password"
-                required
-                placeholder={t("superadmin_login.password_placeholder")}
-                className="mt-1 block w-full px-4 py-3 rounded-xl outline-none focus-visible:ring-1 bg-restro-gray text-restro-text focus-visible:ring-restro-ring"
-              />
+            <div className="relative overflow-hidden rounded-[28px] border border-white/[0.09] bg-[#111111]/85 p-7 shadow-[0_30px_100px_rgba(0,0,0,0.55)] backdrop-blur-2xl sm:p-9">
+
+              <div className="absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent" />
+
+              <div className="mb-9 flex items-start justify-between">
+                <div>
+                  <div className="mb-2 text-[10px] font-medium uppercase tracking-[0.24em] text-white/35">
+                    Authentication
+                  </div>
+
+                  <h2 className="text-2xl font-semibold tracking-[-0.045em]">
+                    {t("superadmin_login.login")}
+                    <span className="text-[#a51f2b]">.</span>
+                  </h2>
+
+                  <p className="mt-2 text-xs text-white/40">
+                    Access your management console.
+                  </p>
+                </div>
+
+                <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.04]">
+                  <span className="text-lg font-black tracking-tighter">M</span>
+                </div>
+              </div>
+
+              <form onSubmit={handleSubmit} className="space-y-5">
+
+                {/* Email */}
+                <div>
+                  <label
+                    htmlFor="username"
+                    className="mb-2 block text-[11px] font-medium tracking-wide text-white/55"
+                  >
+                    {t("superadmin_login.email_label")}
+                  </label>
+
+                  <div className={`flex items-center rounded-xl border bg-white/[0.035] transition-all duration-200 ${
+                    focusedField === "username"
+                      ? "border-white/30 bg-white/[0.055] shadow-[0_0_0_3px_rgba(255,255,255,0.035)]"
+                      : "border-white/[0.08] hover:border-white/15"
+                  }`}>
+                    <input
+                      type="email"
+                      id="username"
+                      name="username"
+                      required
+                      autoComplete="username"
+                      placeholder={t("superadmin_login.email_placeholder")}
+                      onFocus={() => setFocusedField("username")}
+                      onBlur={() => setFocusedField("")}
+                      className="w-full bg-transparent px-4 py-4 text-sm text-white outline-none placeholder:text-white/20"
+                    />
+                  </div>
+                </div>
+
+                {/* Password */}
+                <div>
+                  <div className="mb-2 flex items-center justify-between">
+                    <label
+                      htmlFor="password"
+                      className="text-[11px] font-medium tracking-wide text-white/55"
+                    >
+                      {t("superadmin_login.password_label")}
+                    </label>
+                  </div>
+
+                  <div className={`flex items-center rounded-xl border bg-white/[0.035] transition-all duration-200 ${
+                    focusedField === "password"
+                      ? "border-white/30 bg-white/[0.055] shadow-[0_0_0_3px_rgba(255,255,255,0.035)]"
+                      : "border-white/[0.08] hover:border-white/15"
+                  }`}>
+                    <input
+                      type={showPassword ? "text" : "password"}
+                      id="password"
+                      name="password"
+                      required
+                      autoComplete="current-password"
+                      placeholder={t("superadmin_login.password_placeholder")}
+                      onFocus={() => setFocusedField("password")}
+                      onBlur={() => setFocusedField("")}
+                      className="w-full bg-transparent px-4 py-4 text-sm text-white outline-none placeholder:text-white/20"
+                    />
+
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword(!showPassword)}
+                      className="mr-3 shrink-0 rounded-lg px-2 py-1 text-[10px] uppercase tracking-wider text-white/35 transition hover:text-white/80"
+                      aria-label={showPassword ? "Hide password" : "Show password"}
+                    >
+                      {showPassword ? "Hide" : "Show"}
+                    </button>
+                  </div>
+                </div>
+
+                {/* Submit */}
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="group relative mt-3 flex w-full items-center justify-center overflow-hidden rounded-xl bg-white px-5 py-4 text-xs font-bold uppercase tracking-[0.18em] text-black transition-all duration-300 hover:bg-[#f1eeee] hover:shadow-[0_8px_35px_rgba(255,255,255,0.08)] active:scale-[0.985] disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  <span className="relative z-10 flex items-center gap-3">
+                    {loading ? "Authenticating..." : t("superadmin_login.login_button")}
+                    {!loading && (
+                      <span className="text-[#a51f2b] transition-transform duration-300 group-hover:translate-x-1">
+                        →
+                      </span>
+                    )}
+                  </span>
+                </button>
+
+              </form>
+
+              <div className="mt-8 flex items-center gap-3">
+                <div className="h-px flex-1 bg-white/[0.07]" />
+                <span className="text-[9px] uppercase tracking-[0.18em] text-white/25">
+                  Secure environment
+                </span>
+                <div className="h-px flex-1 bg-white/[0.07]" />
+              </div>
+
+              <div className="mt-5 flex items-center justify-center gap-2 text-[10px] text-white/30">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#a51f2b]" />
+                Authorized personnel only
+              </div>
             </div>
 
-            <button
-              type="submit"
-              className="block w-full mt-6 text-white rounded-xl px-4 py-3 transition hover:scale-105 active:scale-95 hover:shadow-md outline-none focus-visible:ring-1 bg-restro-green focus-visible:ring-restro-ring hover:bg-restro-green-button-hover"
-            >
-              {t("superadmin_login.login_button")}
-            </button>
-          </form>
+            <div className="mt-6 flex items-center justify-between px-2 text-[9px] uppercase tracking-[0.17em] text-white/25">
+              <span>© {new Date().getFullYear()} MYSTRA</span>
+              <span>Built for control.</span>
+            </div>
+          </div>
         </div>
-      </div>
-    </div>
+      </section>
+    </main>
   );
 }

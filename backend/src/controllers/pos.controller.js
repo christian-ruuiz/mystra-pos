@@ -112,8 +112,17 @@ exports.createOrder = async (req, res) => {
 function canPrepareMenuItem(menuItem, quantity = 1) {
   const selectedVariantId = parseInt(menuItem.variant_id);
   const selectedAddonIds = (menuItem.addons_ids || []).map(String);
+  const removedIngredientIds = new Set(
+    (menuItem.removed_ingredients_ids || []).map(String)
+  );
 
-  const relevantRecipeItems = menuItem.recipeItems.filter((recipe) => {
+  const relevantRecipeItems = (menuItem.recipeItems || []).filter((recipe) => {
+    if (
+      removedIngredientIds.has(String(recipe.inventory_item_id)) &&
+      Number(recipe.variant_id || 0) === 0 &&
+      Number(recipe.addon_id || 0) === 0
+    ) return false;
+
     if (recipe.variant_id === 0 && recipe.addon_id === 0) return true;
     if (recipe.variant_id > 0 && recipe.variant_id == selectedVariantId) return true;
     if (recipe.addon_id > 0 && selectedAddonIds.includes(String(recipe.addon_id))) return true;

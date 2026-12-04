@@ -48,7 +48,8 @@ exports.getKitchenOrdersDB = async (tenantId) => {
         oi.status,
         oi.date,
         oi.addons,
-        oi.notes
+        oi.notes,
+        oi.removed_ingredients
       FROM
         order_items oi
         LEFT JOIN menu_items mi ON oi.item_id = mi.id

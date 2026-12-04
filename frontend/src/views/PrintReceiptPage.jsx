@@ -81,7 +81,7 @@ export default function PrintReceiptPage() {
       <div className="border-b border-dashed mt-2"></div>
       {cartItems.map((cartItem, index)=>{
 
-        const {title, quantity, notes, price, tax_rate, tax_type, tax_title, addons, addons_ids, variant } = cartItem;
+        const {title, quantity, notes, price, tax_rate, tax_type, tax_title, addons, addons_ids, variant, removed_ingredients } = cartItem;
 
         return <div key={index} className='w-full my-1'>
           <p>{title} {variant && <span>- {variant.title}</span>}</p>
@@ -91,6 +91,11 @@ export default function PrintReceiptPage() {
             return addon.title;
           })?.join(", ")}
           </p>}
+          {removed_ingredients?.length > 0 && (
+            <p className="mb-1 text-xs font-semibold">
+              SIN: {removed_ingredients.map((ingredient) => ingredient.title).join(", ")}
+            </p>
+          )}
           {(show_notes == 1 && notes) ? <p className='mb-2 text-xs'>{t("print_receipt.notes")}: {notes}</p>:<></>}
           <div className='flex justify-between w-full'>
             <p className='text-sm'>{quantity}x {currency}{Number(price).toFixed(2)}</p>

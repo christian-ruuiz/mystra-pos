@@ -1,6 +1,25 @@
 <!doctype html>
 <html lang="en">
   <head>
+
+<script>
+  (function () {
+    try {
+      const savedTheme = localStorage.getItem("theme");
+      const theme = savedTheme === "light" ? "light" : "dark";
+      const root = document.documentElement;
+
+      root.setAttribute("data-theme", theme);
+      root.setAttribute("data-color-mode", theme);
+      root.style.colorScheme = theme;
+      root.classList.remove("light", "dark", "black");
+      root.classList.add(theme);
+    } catch (error) {
+      document.documentElement.classList.add("dark");
+    }
+  })();
+</script>
+
     <meta charset="UTF-8" />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />

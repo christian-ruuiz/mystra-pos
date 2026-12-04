@@ -18,6 +18,15 @@ exports.getKitchenOrders = async (req, res) => {
           });
           orderItems[index].addons = [...itemAddons];
         }
+
+        const removedIngredients = oi?.removed_ingredients
+          ? (typeof oi.removed_ingredients === "string"
+              ? JSON.parse(oi.removed_ingredients)
+              : oi.removed_ingredients)
+          : [];
+
+        orderItems[index].removed_ingredients =
+          Array.isArray(removedIngredients) ? removedIngredients : [];
       });
 
       return {

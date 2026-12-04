@@ -36,11 +36,21 @@ exports.createOrderDB = async (tenantId, cartItems, deliveryType, customerType, 
     // step 4: save data to order_items
     const sqlOrderItems = `
     INSERT INTO order_items
-    (order_id, item_id, variant_id, price, quantity, notes, addons, tenant_id)
+    (order_id, item_id, variant_id, price, quantity, notes, addons, removed_ingredients, tenant_id)
     VALUES ?
     `;
 
-    await conn.query(sqlOrderItems, [cartItems.map((item)=>[orderId, item.id, item.variant_id, item.price, item.quantity, item.notes, item?.addons_ids?.length > 0 ? JSON.stringify(item.addons_ids):null, tenantId ])]);
+    await conn.query(sqlOrderItems, [cartItems.map((item) => [
+      orderId,
+      item.id,
+      item.variant_id,
+      item.price,
+      item.quantity,
+      item.notes,
+      item?.addons_ids?.length > 0 ? JSON.stringify(item.addons_ids) : null,
+      item?.removed_ingredients?.length > 0 ? JSON.stringify(item.removed_ingredients) : null,
+      tenantId
+    ])]);
 
     // step 6: Save updated token no. to table token_sequences
     await conn.query("INSERT INTO token_sequences ( sequence_no, last_updated, tenant_id) VALUES (?, NOW(), ?) ON DUPLICATE KEY UPDATE sequence_no = VALUES(sequence_no), last_updated = VALUES(last_updated) ;", [tokenNo, tenantId]);
@@ -49,8 +59,20 @@ exports.createOrderDB = async (tenantId, cartItems, deliveryType, customerType, 
      const inventoryUsage = {};
 
      cartItems.forEach(item => {
+       const removedIngredientIds = new Set(
+         (item.removed_ingredients_ids || []).map(String)
+       );
+
        item.recipeItems.forEach(recipe => {
          const { inventory_item_id, recipe_quantity, ingredient_title, unit, variant_id, addon_id } = recipe;
+
+         // Solo se excluyen ingredientes de la receta base.
+         // No se eliminan consumos específicos de variantes o extras.
+         if (
+           removedIngredientIds.has(String(inventory_item_id)) &&
+           Number(variant_id || 0) === 0 &&
+           Number(addon_id || 0) === 0
+         ) return;
 
          // Skip if variant-specific and doesn't match
          if (variant_id && variant_id != item.variant_id) return;

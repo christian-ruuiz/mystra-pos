@@ -1,112 +1,186 @@
+
 import React from "react";
-import { iconStroke } from "../config/config";
 import { Link, useLocation } from "react-router-dom";
-import { clsx } from "clsx";
+import { useTranslation } from "react-i18next";
 import {
+  IconInfoSquareRounded,
+  IconPrinter,
   IconArmchair2,
   IconBook,
-  IconCreditCard,
-  IconDevices,
-  IconInfoSquareRounded,
-  IconLifebuoy,
-  IconPrinter,
   IconReceiptTax,
+  IconCreditCard,
+  IconChevronRight,
 } from "@tabler/icons-react";
-import { useTranslation } from "react-i18next";
-import { useTheme } from "../contexts/ThemeContext";
+
+import { iconStroke } from "../config/config";
+
+const ITEMS = [
+  {
+    key: "details",
+    path: "/dashboard/settings",
+    translation: "settings.details",
+    fallback: "General",
+    icon: IconInfoSquareRounded,
+  },
+  {
+    key: "printing",
+    path: "/dashboard/settings/print-settings",
+    translation: "settings.print_settings",
+    fallback: "Impresión",
+    icon: IconPrinter,
+  },
+  {
+    key: "tables",
+    path: "/dashboard/settings/tables",
+    translation: "settings.tables",
+    fallback: "Mesas",
+    icon: IconArmchair2,
+  },
+  {
+    key: "menu",
+    path: "/dashboard/settings/menu-items",
+    translation: "settings.menu_items",
+    fallback: "Carta y productos",
+    icon: IconBook,
+  },
+  {
+    key: "tax",
+    path: "/dashboard/settings/tax-setup",
+    translation: "settings.tax_setup",
+    fallback: "Impuestos",
+    icon: IconReceiptTax,
+  },
+  {
+    key: "payments",
+    path: "/dashboard/settings/payment-types",
+    translation: "settings.payment_types",
+    fallback: "Métodos de pago",
+    icon: IconCreditCard,
+  },
+];
 
 export default function SettingsNavbar() {
   const { t } = useTranslation();
   const { pathname } = useLocation();
-  const { theme } = useTheme();
 
-  const items = [
-    {
-      icon: <IconInfoSquareRounded stroke={iconStroke} />,
-      text: t("settings.details"),
-      path: "/dashboard/settings",
-    },
-    {
-      icon: <IconPrinter stroke={iconStroke} />,
-      text: t("settings.print_settings"),
-      path: "/dashboard/settings/print-settings",
-    },
-    {
-      icon: <IconArmchair2 stroke={iconStroke} />,
-      text: t("settings.tables"),
-      path: "/dashboard/settings/tables",
-    },
-    {
-      icon: <IconBook stroke={iconStroke} />,
-      text: t("settings.menu_items"),
-      path: "/dashboard/settings/menu-items",
-    },
-    {
-      icon: <IconReceiptTax stroke={iconStroke} />,
-      text: t("settings.tax_setup"),
-      path: "/dashboard/settings/tax-setup",
-    },
-    {
-      icon: <IconCreditCard stroke={iconStroke} />,
-      text: t("settings.payment_types"),
-      path: "/dashboard/settings/payment-types",
-    },
-    // {
-    //   icon: <IconDevices stroke={iconStroke} />,
-    //   text: "Devices",
-    //   path: "/dashboard/settings/devices",
-    // },
-    // {
-    //   icon: <IconLifebuoy stroke={iconStroke} />,
-    //   text: "Contact Support",
-    //   path: "/dashboard/settings/contact-support",
-    // },
-  ];
+  const isActive = (path) => {
+    if (path === "/dashboard/settings") {
+      return pathname === path || pathname === `${path}/`;
+    }
+
+    return pathname === path || pathname.startsWith(`${path}/`);
+  };
+
+  const activeItem = ITEMS.find((item) => isActive(item.path));
 
   return (
-    <div className='w-20 md:w-60 h-full overflow-y-auto border-r md:px-4 py-3 flex items-center flex-col gap-1 md:gap-3 sticky  left-0 top-20 border-restro-border-green'>
-      {items.map((item, index) => {
-        const isActive = item.path === pathname;
-        return (
-          <Link
-            to={item.path}
-            key={index}
-            className={clsx(
-              "w-12 h-12 md:w-full md:h-auto md:min-w-fit flex items-center justify-center md:justify-normal gap-1 md:px-4 md:py-3 rounded-full transition group",
-              isActive
-                ? theme === "black"
-                  ? "bg-[#353535] text-white font-medium"
-                  : "bg-restro-border-green-light font-medium text-restro-green-dark"
-                : theme === "black"
-                  ? "text-white hover:bg-[#353535]"
-                  : "text-restro-green-dark hover:bg-restro-border-green-light"
-            )}
-          >
-            <span className={clsx(
-              "transition-colors",
-              isActive
-                ? theme === "black" ? "text-white" : "text-restro-green-dark"
-                : theme === "black"
-                  ? "text-white"
-                  : ""
-            )}>
-              {React.cloneElement(item.icon, {
-                className: "w-6 h-6",
-              })}
+    <header className="relative w-full">
+      {/* Encabezado */}
+      <div className="mb-5 flex flex-wrap items-end justify-between gap-3 sm:mb-6">
+        <div className="min-w-0">
+          <div className="mb-2 flex items-center gap-2">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#a51f2b]" />
+            <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[var(--restro-text)]">
+              MYSTRA POS
             </span>
-            <p className={clsx(
-              "hidden md:block transition-colors",
-              isActive
-                ? theme === "black" ? "text-white" : "text-restro-green-dark"
-                : theme === "black"
-                  ? "text-white"
-                  : ""
-            )}>
-              {item.text}
-            </p>
-          </Link>
-        );
-      })}
-    </div>
+            <IconChevronRight
+              size={12}
+              className="text-[var(--restro-text)] opacity-50"
+            />
+            <span className="text-[10px] font-medium uppercase tracking-[0.16em] text-[var(--restro-text)]">
+              {t("settings.title", "Configuración")}
+            </span>
+          </div>
+
+          <h1 className="text-2xl font-semibold tracking-[-0.045em] text-[var(--foreground)] sm:text-[28px] lg:text-[32px]">
+            {t("settings.title", "Configuración")}
+          </h1>
+
+          <p className="mt-1 max-w-xl text-xs leading-relaxed text-[var(--restro-text)] sm:text-sm">
+            {t(
+              "settings.subtitle",
+              "Gestiona y personaliza tu establecimiento."
+            )}
+          </p>
+        </div>
+
+        {activeItem && (
+          <div className="hidden items-center gap-2 rounded-full border border-[var(--glass-border)] bg-[var(--glass-bg)] px-3 py-2 sm:flex">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#a51f2b]" />
+            <span className="text-[11px] font-medium text-[var(--restro-text)]">
+              {t(activeItem.translation, activeItem.fallback)}
+            </span>
+          </div>
+        )}
+      </div>
+
+      {/* Barra de navegación */}
+      <nav
+        aria-label={t("settings.title", "Configuración")}
+        className="
+          relative w-full overflow-hidden rounded-2xl
+          border border-[var(--glass-border)]
+          bg-[var(--glass-bg)]
+          shadow-[inset_0_1px_0_var(--glass-highlight)]
+          backdrop-blur-2xl
+        "
+      >
+        <div
+          className="
+            flex w-full items-center gap-1 overflow-x-auto
+            p-1.5 sm:p-2
+            [scrollbar-width:none]
+            [&::-webkit-scrollbar]:hidden
+          "
+        >
+          {ITEMS.map((item) => {
+            const active = isActive(item.path);
+            const Icon = item.icon;
+            const label = t(item.translation, item.fallback);
+
+            return (
+              <Link
+                key={item.key}
+                to={item.path}
+                aria-current={active ? "page" : undefined}
+                title={label}
+                className={`
+                  group relative flex min-h-[44px] shrink-0
+                  items-center justify-center gap-2
+                  rounded-xl px-3 transition-all duration-200
+                  sm:min-h-[46px] sm:px-4
+                  lg:flex-1 lg:px-2 xl:px-3
+                  ${
+                    active
+                      ? "bg-white/[0.085] text-[var(--foreground)] shadow-[inset_0_1px_0_rgba(255,255,255,0.07),0_2px_8px_rgba(0,0,0,0.08)]"
+                      : "text-[var(--restro-text)] hover:bg-white/[0.045] hover:text-[var(--foreground)]"
+                  }
+                `}
+              >
+                <Icon
+                  size={18}
+                  stroke={iconStroke}
+                  className={`
+                    shrink-0 transition-colors duration-200
+                    ${active ? "text-[#c34b55]" : "opacity-70 group-hover:opacity-100"}
+                  `}
+                />
+
+                <span className="whitespace-nowrap text-xs font-medium sm:text-[13px]">
+                  {label}
+                </span>
+
+                {active && (
+                  <span className="absolute inset-x-3 bottom-0 h-[2px] rounded-full bg-[#a51f2b]" />
+                )}
+              </Link>
+            );
+          })}
+        </div>
+      </nav>
+
+      {/* Separador visual */}
+      <div className="mt-5 h-px w-full bg-[var(--glass-border)] opacity-70 sm:mt-6" />
+    </header>
   );
 }

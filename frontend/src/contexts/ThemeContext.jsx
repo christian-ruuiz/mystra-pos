@@ -1,31 +1,93 @@
-import React, { createContext, useContext, useEffect, useState } from "react";
 
-const ThemeContext = createContext();
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
+
+const ThemeContext = createContext(null);
+
+const THEME_STORAGE_KEY = "theme";
+
+const getInitialTheme = () => {
+  if (typeof window === "undefined") return "dark";
+
+  try {
+    const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
+
+    // Compatibilidad con instalaciones anteriores.
+    if (savedTheme === "black") return "dark";
+
+    return savedTheme === "light" ? "light" : "dark";
+  } catch {
+    return "dark";
+  }
+};
+
+const applyTheme = (theme) => {
+  if (typeof document === "undefined") return;
+
+  const normalizedTheme = theme === "light" ? "light" : "dark";
+  const root = document.documentElement;
+
+  root.setAttribute("data-theme", normalizedTheme);
+  root.setAttribute("data-color-mode", normalizedTheme);
+  root.style.colorScheme = normalizedTheme;
+
+  root.classList.remove("light", "dark", "black");
+  root.classList.add(normalizedTheme);
+
+  try {
+    localStorage.setItem(THEME_STORAGE_KEY, normalizedTheme);
+  } catch (error) {
+    console.warn("No se pudo guardar el tema.", error);
+  }
+};
 
 export function ThemeProvider({ children }) {
-  const [theme, setTheme] = useState(() => {
-    return localStorage.getItem("theme") || "light";
-  });
+  const [theme, setThemeState] = useState(getInitialTheme);
+
+  const setTheme = useCallback((newTheme) => {
+    const normalizedTheme = newTheme === "light" ? "light" : "dark";
+    setThemeState(normalizedTheme);
+  }, []);
+
+  const toggleTheme = useCallback(() => {
+    setThemeState((currentTheme) =>
+      currentTheme === "dark" ? "light" : "dark"
+    );
+  }, []);
 
   useEffect(() => {
-    document.documentElement.setAttribute("data-theme", theme);
-    localStorage.setItem("theme", theme);
-    document.documentElement.classList.remove("light", "black", "dark");
-    document.documentElement.classList.add(theme === "light" ? "-" : "dark");
+    applyTheme(theme);
   }, [theme]);
 
-  const toggleTheme = () => {
-    document.documentElement.classList.remove("light", "black", "dark");
-    document.documentElement.classList.add(theme === "light" ? "-" : "dark");
-    setTheme((prev) => (prev === "light" ? "black" : "light"));
-  };
+  const value = useMemo(
+    () => ({
+      theme,
+      setTheme,
+      toggleTheme,
+      isDark: theme === "dark",
+    }),
+    [theme, setTheme, toggleTheme]
+  );
 
   return (
-    <ThemeContext.Provider value={{ theme, setTheme, toggleTheme }}>
+    <ThemeContext.Provider value={value}>
       {children}
     </ThemeContext.Provider>
   );
 }
+
 export function useTheme() {
-  return useContext(ThemeContext);
+  const context = useContext(ThemeContext);
+
+  if (!context) {
+    throw new Error("useTheme debe utilizarse dentro de ThemeProvider.");
+  }
+
+  return context;
 }

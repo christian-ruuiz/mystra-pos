@@ -228,10 +228,12 @@ export default function POSPage() {
 
 
   // cart
-  function canPrepareMenuItem(menuItem, quantity = 1, selectedVariantId = null, selectedAddonIds = []) {
+  function canPrepareMenuItem(menuItem, quantity = 1, selectedVariantId = null, selectedAddonIds = [], removedIngredientIds = []) {
     const usageMap = {};
+    const removedIds = new Set((removedIngredientIds || []).map(String));
 
     (Array.isArray(menuItem?.recipeItems) ? menuItem.recipeItems : []).forEach((recipe) => {
+      if (removedIds.has(String(recipe.inventory_item_id))) return;
       const appliesToBase = recipe.variant_id === 0 && recipe.addon_id === 0;
       const appliesToVariant = recipe.variant_id > 0 && recipe.variant_id == selectedVariantId;
       const appliesToAddon = recipe.addon_id > 0 && selectedAddonIds.includes(recipe.addon_id.toString());
@@ -277,11 +279,14 @@ export default function POSPage() {
       const cartAddonIds = (cartItem.addons_ids || []).map(String).sort();
       const sameAddons = cartAddonIds.length === itemAddonIds.length && cartAddonIds.every((id, index) => id === itemAddonIds[index]);
       const sameVariant = String(cartItem.variant_id || '') === String(item.variant_id || '');
-      return cartItem.id === item.id && sameVariant && sameAddons && !cartItem.notes;
+      const cartRemoved = (cartItem.removed_ingredients_ids || []).map(String).sort();
+      const itemRemoved = (item.removed_ingredients_ids || []).map(String).sort();
+      const sameRemoved = cartRemoved.length === itemRemoved.length && cartRemoved.every((id, index) => id === itemRemoved[index]);
+      return cartItem.id === item.id && sameVariant && sameAddons && sameRemoved && !cartItem.notes;
     });
 
     const nextQuantity = existingIndex >= 0 ? Number(cartItems[existingIndex].quantity || 0) + 1 : 1;
-    if (!canPrepareMenuItem(item, nextQuantity, item.variant_id || null, itemAddonIds)) {
+    if (!canPrepareMenuItem(item, nextQuantity, item.variant_id || null, itemAddonIds, item.removed_ingredients_ids || [])) {
       toast.error(t('inventory.insufficient_stock_message_pos'));
       return;
     }
@@ -309,7 +314,7 @@ export default function POSPage() {
     if (!currentItem) return;
     const newQuantity = Number(currentQuantity || 0) + 1;
 
-    if (!canPrepareMenuItem(currentItem, newQuantity, currentItem.variant_id, currentItem.addons_ids)) {
+    if (!canPrepareMenuItem(currentItem, newQuantity, currentItem.variant_id, currentItem.addons_ids, currentItem.removed_ingredients_ids || [])) {
       toast.error(t('inventory.insufficient_stock_message_pos'));
       return;
     }
@@ -388,6 +393,9 @@ export default function POSPage() {
     itemAddons.forEach((item) => {
       item.checked = false;
     });
+    document.getElementsByName("removed-ingredients").forEach((item) => {
+      item.checked = false;
+    });
   };
 
   const btnOpenVariantAndAddonModal = (menuItemId) => {
@@ -418,10 +426,27 @@ export default function POSPage() {
       if(item.checked) {
         selectedAddonsId.push(item.value);
       }
-    })
+    });
+
+    const removedIngredients = [];
+    document.getElementsByName("removed-ingredients").forEach((input) => {
+      if (input.checked) {
+        removedIngredients.push({
+          id: String(input.value),
+          title: input.dataset.title || input.value
+        });
+      }
+    });
+    const removedIngredientIds = removedIngredients.map((ingredient) => ingredient.id);
 
     // get selected menu item
     const selectedItem = menuItems.find((item)=>item.id == selectedItemId);
+
+    // Llaunes requiere exactamente una bebida seleccionada.
+    if (Number(selectedItemId) === 169 && selectedAddonsId.length !== 1) {
+      toast.error("Selecciona una bebida para continuar.");
+      return;
+    }
 
     const addons = selectedItem?.addons || [];
     const variants = selectedItem?.variants || [];
@@ -443,14 +468,23 @@ export default function POSPage() {
       });
     }
 
-    const canPrepare = canPrepareMenuItem(selectedItem, 1/**quantity */, selectedVariantId, selectedAddonsId);
+    const canPrepare = canPrepareMenuItem(selectedItem, 1/**quantity */, selectedVariantId, selectedAddonsId, removedIngredientIds);
 
     if (!canPrepare) {
       toast.error(t('inventory.insufficient_stock_message_pos'));
       return;
     }
 
-    const itemCart = {...selectedItem, price: price, variant_id: selectedVariantId, variant: selectedVariant, addons_ids: selectedAddonsId, addons: selectedAddons}
+    const itemCart = {
+      ...selectedItem,
+      price,
+      variant_id: selectedVariantId,
+      variant: selectedVariant,
+      addons_ids: selectedAddonsId,
+      addons: selectedAddons,
+      removed_ingredients_ids: removedIngredientIds,
+      removed_ingredients: removedIngredients
+    };
     addItemToCart(itemCart)
   };
   // variant, addon modal
@@ -1203,7 +1237,7 @@ export default function POSPage() {
             </div>
           </div>
 
-          <div className="px-2 py-2 sm:px-3 sm:py-3 md:min-h-0 md:flex-1 md:overflow-y-auto md:overscroll-contain md:[touch-action:pan-y] md:[-webkit-overflow-scrolling:touch]">
+          <div className="min-w-0 px-2 py-2 sm:px-3 sm:py-3 md:min-h-0 md:flex-1 md:overflow-y-auto md:overflow-x-hidden md:overscroll-contain md:[touch-action:pan-y] md:[-webkit-overflow-scrolling:touch]">
             {/* En móvil se fuerza la vista compacta: más productos visibles y menos scroll */}
             <div className="md:hidden">
               <POSMenuItemCompactView
@@ -1374,9 +1408,14 @@ export default function POSPage() {
                     <p className="shrink-0 text-sm font-bold tabular-nums">{currency}{itemTotal.toFixed(2)}</p>
                   </div>
 
-                  {(addons?.length > 0 || notes) && (
+                  {(addons?.length > 0 || cartItem.removed_ingredients?.length > 0 || notes) && (
                     <div className="mt-2 space-y-1 text-xs text-gray-500">
                       {addons?.length > 0 && <p>{addons.map((addon) => addon.title).join(" · ")}</p>}
+                      {cartItem.removed_ingredients?.length > 0 && (
+                        <p className="font-semibold text-red-400">
+                          Sin: {cartItem.removed_ingredients.map((ingredient) => ingredient.title).join(" · ")}
+                        </p>
+                      )}
                       {notes && <p>{t('pos.notes')}: {notes}</p>}
                     </div>
                   )}
@@ -1625,7 +1664,7 @@ export default function POSPage() {
 
                   return (
                   <label key={index} className='cursor-pointer label justify-start gap-2'>
-                    <input type="checkbox" name="addons" id="" className='checkbox  checkbox-sm' value={id} />
+                    <input type={Number(selectedItemId) === 169 ? "radio" : "checkbox"} name="addons" id="" className={Number(selectedItemId) === 169 ? "radio radio-sm" : "checkbox checkbox-sm"} value={id} />
                     <div>
                     <span className="label-text">{title} (+{currency}{price})</span>
                     {isLowStock && (
@@ -1641,6 +1680,39 @@ export default function POSPage() {
                 )})
               }
               </div>
+            </div>
+          </div>
+
+          <div className="mt-2 border-t border-restro-border-green pt-4">
+            <h3 className="font-semibold">Quitar ingredientes</h3>
+            <p className="mt-1 text-xs text-gray-500">Marca los ingredientes que no debe llevar el producto.</p>
+            <div className="mt-3 grid max-h-44 grid-cols-1 gap-2 overflow-y-auto sm:grid-cols-2">
+              {(() => {
+                const fullItem = state.menuItems.find((item) => item.id == selectedItemId);
+                const baseIngredients = Array.isArray(fullItem?.recipeItems)
+                  ? fullItem.recipeItems.filter((recipe) =>
+                      Number(recipe.variant_id) === 0 && Number(recipe.addon_id) === 0
+                    )
+                  : [];
+                const uniqueIngredients = [...new Map(
+                  baseIngredients.map((recipe) => [String(recipe.inventory_item_id), recipe])
+                ).values()];
+
+                return uniqueIngredients.length ? uniqueIngredients.map((ingredient) => (
+                  <label key={ingredient.inventory_item_id} className="flex cursor-pointer items-center gap-2 rounded-xl border border-restro-border-green px-3 py-2">
+                    <input
+                      type="checkbox"
+                      name="removed-ingredients"
+                      className="checkbox checkbox-sm"
+                      value={ingredient.inventory_item_id}
+                      data-title={ingredient.ingredient_title}
+                    />
+                    <span className="text-sm">{ingredient.ingredient_title}</span>
+                  </label>
+                )) : (
+                  <p className="text-xs text-gray-500">Este producto aún no tiene ingredientes configurados en su receta.</p>
+                );
+              })()}
             </div>
           </div>
 

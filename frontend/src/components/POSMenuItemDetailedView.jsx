@@ -1,115 +1,344 @@
+
 import React from 'react';
 import { getImageURL } from '../helpers/ImageHelper';
-import { IconAlertTriangleFilled, IconCarrot } from "@tabler/icons-react";
-import { useTranslation } from "react-i18next";
-import { useTheme } from '../contexts/ThemeContext';
+import {
+  IconAlertTriangleFilled,
+  IconCarrot,
+  IconPlus,
+  IconSearch,
+} from '@tabler/icons-react';
+import { useTranslation } from 'react-i18next';
 
-
-const POSMenuItemDetailedView = ({ menuItems, selectedCategory, categories, searchQuery, currency, btnOpenVariantAndAddonModal, addItemToCart }) => {
+const POSMenuItemDetailedView = ({
+  menuItems,
+  selectedCategory,
+  categories,
+  searchQuery,
+  currency,
+  btnOpenVariantAndAddonModal,
+  addItemToCart,
+}) => {
   const { t } = useTranslation();
-  const { theme } = useTheme();
 
-  const filteredMenuItems = menuItems.filter((menuItem) => menuItem.is_enabled)
+  const normalizeSearch = (value) =>
+    (value ?? '')
+      .toString()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase();
+
+  const query = normalizeSearch(searchQuery?.trim());
+
+  const filteredMenuItems = (menuItems || [])
+    .filter((menuItem) => menuItem.is_enabled)
     .filter((menuItem) => {
-      if (selectedCategory === "all") {
-        return !menuItem.category_id || categories.find(category => category.id === menuItem.category_id && category.is_enabled);
+      if (selectedCategory === 'all') {
+        return (
+          !menuItem.category_id ||
+          categories?.some(
+            (category) =>
+              category.id === menuItem.category_id && category.is_enabled
+          )
+        );
       }
+
       return selectedCategory === menuItem.category_id;
     })
     .filter((menuItem) => {
-      if (!searchQuery) {
-        return true;
-      }
-      const normalizeSearch = (value) => (value ?? '')
-        .toString()
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '')
-        .toLowerCase();
-      const query = normalizeSearch(searchQuery.trim());
-      return normalizeSearch(menuItem.title).includes(query) || normalizeSearch(menuItem.description).includes(query);
+      if (!query) return true;
+
+      return (
+        normalizeSearch(menuItem.title).includes(query) ||
+        normalizeSearch(menuItem.description).includes(query)
+      );
     });
 
+  const handleAddItem = (menuItem, hasVariantOrAddon) => {
+    if (hasVariantOrAddon) {
+      btnOpenVariantAndAddonModal(menuItem.id);
+    } else {
+      addItemToCart(menuItem);
+    }
+  };
+
   return (
-    <div className='w-full h-full overflow-hidden'>
+    <div
+      className="w-full px-3 pt-2 pb-5 sm:px-4 lg:px-5 overflow-visible"
+      style={{
+        WebkitOverflowScrolling: 'touch',
+      }}
+    >
       {filteredMenuItems.length === 0 ? (
-        <div className="flex flex-col justify-center items-center w-full h-full">
-          <img src="/assets/illustrations/pos-not-found.webp" alt={t('pos.not_found_img_alt')} className="w-1/4 mb-4" />
-          <p className="text-lg text-restro-green font-bold">{t("pos_menu.not_found_title")}</p>
-          <p className="text-gray-500">{t("pos_menu.not_found_message")}</p>
-          <p className="text-gray-500">{t("pos_menu.not_found_carrot")}</p>
+        <div className="flex min-h-[280px] w-full flex-col items-center justify-center px-6 text-center">
+          <div className="mb-5 flex h-16 w-16 items-center justify-center rounded-2xl border border-white/[0.08] bg-white/[0.035] text-white/35">
+            {searchQuery ? (
+              <IconSearch size={27} stroke={1.5} />
+            ) : (
+              <IconCarrot size={27} stroke={1.5} />
+            )}
+          </div>
+
+          <h3 className="text-sm font-semibold tracking-tight text-white/85">
+            {t('pos_menu.not_found_title')}
+          </h3>
+
+          <p className="mt-1 max-w-xs text-xs leading-relaxed text-white/40">
+            {t('pos_menu.not_found_message')}
+          </p>
+
+          {!searchQuery && (
+            <p className="mt-1 text-xs text-white/30">
+              {t('pos_menu.not_found_carrot')}
+            </p>
+          )}
         </div>
       ) : (
-        <div className='grid grid-cols-1 lg:grid-cols-2 gap-4 w-full z-0 px-3 sm:px-4 pb-4 rounded-b-2xl overflow-y-auto h-full content-start '>
-          {filteredMenuItems.map((menuItem, i) => {
-            const { title, description, id, price, image, category_id, category_title, addons, variants } = menuItem;
+        <div className="grid w-full grid-cols-1 content-start gap-3 xl:grid-cols-2 xl:gap-4">
+          {filteredMenuItems.map((menuItem) => {
+            const {
+              title,
+              description,
+              id,
+              price,
+              image,
+              category_title,
+              addons,
+              variants,
+            } = menuItem;
 
             const imageURL = image ? getImageURL(image) : null;
-            const hasVariantOrAddon = variants?.length > 0 || addons?.length > 0;
 
-            const baseRecipeItems = (menuItem.recipeItems || []).filter(
-              (r) => r.variant_id === 0 && r.addon_id === 0
+            const hasVariantOrAddon =
+              (variants?.length || 0) > 0 ||
+              (addons?.length || 0) > 0;
+
+            const baseRecipeItems = (
+              menuItem.recipeItems || []
+            ).filter(
+              (item) =>
+                item.variant_id === 0 &&
+                item.addon_id === 0
             );
 
-            const isLowStock = baseRecipeItems?.some(
-              (r) => parseFloat(r.current_quantity) <= parseFloat(r.min_quantity_threshold)
+            const isLowStock = baseRecipeItems.some(
+              (item) =>
+                parseFloat(item.current_quantity) <=
+                parseFloat(item.min_quantity_threshold)
             );
 
-            const quantitiesPossible = baseRecipeItems.map(r => {
-              const currentQty = parseFloat(r.current_quantity || "0");
-              const requiredQty = parseFloat(r.recipe_quantity || "1");
-              return Math.floor(currentQty / requiredQty);
+            const quantitiesPossible = baseRecipeItems.map((item) => {
+              const currentQty = parseFloat(
+                item.current_quantity || '0'
+              );
+
+              const requiredQty = parseFloat(
+                item.recipe_quantity || '1'
+              );
+
+              return requiredQty > 0
+                ? Math.floor(currentQty / requiredQty)
+                : 0;
             });
 
-            const minItemsCanBeMade = quantitiesPossible.length > 0
-              ? Math.min(...quantitiesPossible)
-              : null;
+            const minItemsCanBeMade =
+              quantitiesPossible.length > 0
+                ? Math.min(...quantitiesPossible)
+                : null;
+
+            const configurationLabels = [
+              variants?.length
+                ? `${variants.length} ${t('pos_menu.variants')}`
+                : null,
+              addons?.length
+                ? `${addons.length} ${t('pos_menu.addons')}`
+                : null,
+            ].filter(Boolean);
 
             return (
-              <div className='flex gap-2 min-h-32 border rounded-2xl border-restro-border-green text-restro-text overflow-hidden' key={i}>
-                <div className="w-20 sm:w-28 flex-shrink-0 h-full flex items-center justify-center text-gray-300 relative rounded-l-2xl text-restro-text bg-restro-gray overflow-hidden">
-                  {image ? <img loading="lazy" src={imageURL} alt={title} className="w-full h-full absolute top-0 left-0 rounded-l-2xl object-cover" /> : <IconCarrot />}
-                  {category_title && (
-                    <div className="absolute top-0 left-0 bg-restro-green-dark text-white text-[9px] sm:text-xs font-semibold px-1.5 sm:px-2 py-1 rounded-tl-xl rounded-br-lg">
-                      {category_title}
+              <article
+                key={id}
+                className="
+                  group flex min-w-0 overflow-hidden
+                  rounded-2xl border border-white/[0.08]
+                  bg-[#171719]
+                  transition-all duration-200
+                  hover:border-white/[0.15]
+                  hover:bg-[#1c1c1f]
+                "
+              >
+                {/* Imagen */}
+                <div
+                  className="
+                    relative min-h-[148px] w-[112px]
+                    shrink-0 overflow-hidden
+                    bg-white/[0.035]
+                    sm:min-h-[160px] sm:w-[145px]
+                    lg:w-[155px]
+                  "
+                >
+                  {imageURL ? (
+                    <img
+                      src={imageURL}
+                      alt={title}
+                      loading="lazy"
+                      className="
+                        absolute inset-0 h-full w-full
+                        object-cover
+                        transition-transform duration-500
+                        group-hover:scale-[1.045]
+                      "
+                    />
+                  ) : (
+                    <div className="absolute inset-0 flex items-center justify-center text-white/20">
+                      <IconCarrot size={30} stroke={1.2} />
                     </div>
                   )}
+
+                  <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/50 to-transparent" />
+
+                  {category_title && (
+                    <span
+                      className="
+                        absolute left-2 top-2 max-w-[90%]
+                        truncate rounded-lg
+                        border border-white/15
+                        bg-black/45 px-2 py-1
+                        text-[9px] font-medium
+                        tracking-wide text-white/90
+                        backdrop-blur-md sm:text-[10px]
+                      "
+                    >
+                      {category_title}
+                    </span>
+                  )}
+
                   {isLowStock && (
-                    <div className="absolute left-0 bottom-0 bg-amber-50 text-amber-600 text-[9px] sm:text-[10px] font-medium px-1 py-[1px] z-10 w-full flex flex-col items-center gap-[2px] rounded-bl-2xl">
-                      <div className="flex items-center gap-1">
-                        <IconAlertTriangleFilled size={12} />
-                        <span>Low Stock - {minItemsCanBeMade} Qty</span>
-                      </div>
-                    </div>
+                    <span
+                      className="
+                        absolute bottom-2 left-2 right-2
+                        flex items-center justify-center gap-1
+                        rounded-lg border border-amber-400/20
+                        bg-black/65 px-1.5 py-1
+                        text-[9px] font-medium
+                        text-amber-300 backdrop-blur-md
+                      "
+                    >
+                      <IconAlertTriangleFilled size={11} />
+                      <span className="truncate">
+                        {minItemsCanBeMade} disponibles
+                      </span>
+                    </span>
                   )}
                 </div>
-                <div className="p-2 flex flex-col justify-between gap-2 w-full">
-                  <div>
-                    <div className='flex justify-between gap-4 mr-1'>
-                      <p className='line-clamp-1 text-sm text-ellipsis font-semibold w-[75%]'>{title}</p>
-                      <p className='text-restro-green font-bold'>{currency}{price}</p>
+
+                {/* Información */}
+                <div className="flex min-w-0 flex-1 flex-col justify-between gap-3 p-3 sm:p-4">
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
+                      <h3
+                        className="
+                          min-w-0 flex-1 text-[13px]
+                          font-semibold leading-snug
+                          tracking-tight text-white/90
+                          sm:text-sm
+                        "
+                      >
+                        {title}
+                      </h3>
+
+                      <span
+                        className="
+                          shrink-0 whitespace-nowrap
+                          text-sm font-semibold
+                          tracking-tight text-white
+                          sm:text-base
+                        "
+                      >
+                        {currency}{price}
+                      </span>
                     </div>
-                    <p className='line-clamp-2 text-ellipsis text-xs text-gray-500 mt-0.5'>{description}</p>
+
+                    {description && (
+                      <p
+                        className="
+                          mt-1.5 line-clamp-2
+                          text-[11px] leading-relaxed
+                          text-white/40 sm:text-xs
+                        "
+                      >
+                        {description}
+                      </p>
+                    )}
                   </div>
-                  <div className="flex justify-between items-end gap-4 w-full">
-                    <p className="text-xs text-gray-500">{variants?.length > 0 && <span>{variants?.length} {t("pos_menu.variants")}</span>} {addons?.length > 0 && <span>{addons?.length} {t("pos_menu.addons")}</span>}</p>
-                    <button onClick={() => {
-                      if (hasVariantOrAddon) {
-                        btnOpenVariantAndAddonModal(id);
-                      } else {
-                        addItemToCart(menuItem);
+
+                  {/* Configuración y acción */}
+                  <div
+                    className="
+                      flex flex-wrap items-center
+                      justify-between gap-2
+                      border-t border-white/[0.06]
+                      pt-2.5
+                    "
+                  >
+                    <div className="flex min-w-0 flex-wrap gap-1.5">
+                      {configurationLabels.length > 0 ? (
+                        configurationLabels.map((label) => (
+                          <span
+                            key={label}
+                            className="
+                              rounded-md
+                              border border-white/[0.07]
+                              bg-white/[0.035] px-2 py-1
+                              text-[9px] font-medium
+                              text-white/45
+                            "
+                          >
+                            {label}
+                          </span>
+                        ))
+                      ) : (
+                        <span className="text-[10px] text-white/30">
+                          Producto estándar
+                        </span>
+                      )}
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() =>
+                        handleAddItem(menuItem, hasVariantOrAddon)
                       }
-                    }} className='rounded-lg px-3 py-2 min-h-11 transition active:scale-95 text-white flex items-center justify-center font-bold bg-restro-green hover:bg-restro-green-button-hover whitespace-nowrap'>
-                      {hasVariantOrAddon
-                        ? [variants?.length ? t('pos_menu.variants') : null, addons?.length ? t('pos_menu.addons') : null].filter(Boolean).join(' · ')
-                        : t("pos_menu.add")}
+                      aria-label={`${t('pos_menu.add')} ${title}`}
+                      className="
+                        inline-flex min-h-9 shrink-0
+                        items-center justify-center gap-1.5
+                        rounded-xl border
+                        border-white/[0.09]
+                        bg-white/[0.055] px-3
+                        text-[11px] font-semibold
+                        text-white/85
+                        transition-all duration-200
+                        hover:border-[#a51f2b]/50
+                        hover:bg-[#a51f2b]
+                        hover:text-white
+                        active:scale-[0.97]
+                        focus-visible:outline-none
+                        focus-visible:ring-2
+                        focus-visible:ring-[#a51f2b]
+                      "
+                    >
+                      <IconPlus size={14} stroke={2} />
+                      <span>
+                        {hasVariantOrAddon
+                          ? 'Personalizar'
+                          : t('pos_menu.add')}
+                      </span>
                     </button>
                   </div>
                 </div>
-              </div>
+              </article>
             );
           })}
-
-          <div className="h-40"></div>
         </div>
       )}
     </div>

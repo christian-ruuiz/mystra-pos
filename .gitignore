@@ -62,3 +62,4 @@ backend/restropro_saas.sql
 
 # Old deployment metadata
 captain-definition
+/backups/

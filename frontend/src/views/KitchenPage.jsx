@@ -449,6 +449,7 @@ export default function KitchenPage() {
                           quantity,
                           addons,
                           notes,
+                          removed_ingredients,
                           date: itemDate,
                         } = item;
                         const isDineIn = order.delivery_type === "dinein";
@@ -491,6 +492,12 @@ export default function KitchenPage() {
                                   <p className="mt-1 text-[10px] leading-4 text-gray-400">
                                     <span className="text-gray-500">Extras · </span>
                                     {addonsText}
+                                  </p>
+                                )}
+                                {removed_ingredients?.length > 0 && (
+                                  <p className="mt-1 rounded-lg bg-rose-500/10 px-2 py-1.5 text-[10px] leading-4 text-rose-300">
+                                    <span className="font-semibold">SIN · </span>
+                                    {removed_ingredients.map((ingredient) => ingredient.title).join(", ")}
                                   </p>
                                 )}
                                 {notes && (
