@@ -630,393 +630,248 @@ export default function OrdersPage() {
 
   return (
     <Page>
-      <div className="min-h-full space-y-5 pb-6">
+      <div className="min-h-full space-y-5 pb-8">
         {/* Header */}
-        <header className="flex flex-col gap-4 border-b border-white/[0.07] pb-5 sm:flex-row sm:items-center sm:justify-between">
+        <header className="flex flex-col gap-3 border-b border-white/[0.07] pb-5 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h1 className="text-2xl font-semibold tracking-tight text-restro-text">
-              {t("orders.title")}
-            </h1>
+            <div className="flex items-center gap-2">
+              <h1 className="text-2xl font-semibold tracking-tight text-restro-text">
+                {t("orders.title")}
+              </h1>
+              <span className="rounded-full border border-white/[0.08] bg-white/[0.04] px-2 py-0.5 text-[10px] font-medium text-gray-400">
+                {kitchenOrders.length} activos
+              </span>
+            </div>
             <p className="mt-1 text-xs text-gray-500">
-              Consulta, gestiona y cobra los pedidos desde un solo lugar
+              Control de comandas, preparación y cobros
             </p>
           </div>
           <button
             type="button"
             onClick={refreshOrders}
-            className="inline-flex h-10 items-center justify-center gap-2 self-start rounded-xl border border-white/[0.08] bg-white/[0.045] px-3 text-xs font-medium text-restro-text transition hover:bg-white/[0.08] active:scale-[0.98] sm:self-auto"
+            className="inline-flex h-10 items-center justify-center gap-2 self-start rounded-xl border border-white/[0.09] bg-white/[0.045] px-3.5 text-xs font-medium text-restro-text transition hover:bg-white/[0.08] active:scale-[0.98] sm:self-auto"
           >
-            <IconRefresh size={16} />
+            <IconRefresh size={15} />
             {t("orders.refresh")}
           </button>
         </header>
 
-        {/* Overview */}
-        <section className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        {/* Live overview */}
+        <section className="grid grid-cols-2 gap-2 lg:grid-cols-4">
           {[
-            { label: "Pedidos", value: kitchenOrders.length, color: "text-restro-text" },
-            { label: "Platos pendientes", value: pendingCount, color: "text-sky-400" },
-            { label: "En preparación", value: preparingCount, color: "text-amber-400" },
-            { label: "Por cobrar", value: unpaidCount, color: "text-rose-400" },
+            { label: "Pedidos activos", value: kitchenOrders.length, hint: "En curso", tone: "text-restro-text", dot: "bg-gray-400" },
+            { label: "Por preparar", value: pendingCount, hint: "Requieren atención", tone: "text-sky-300", dot: "bg-sky-400" },
+            { label: "En cocina", value: preparingCount, hint: "En preparación", tone: "text-amber-300", dot: "bg-amber-400" },
+            { label: "Por cobrar", value: unpaidCount, hint: "Pago pendiente", tone: "text-rose-300", dot: "bg-rose-400" },
           ].map((metric) => (
-            <div
-              key={metric.label}
-              className="rounded-xl border border-white/[0.07] bg-white/[0.025] px-3 py-3 sm:px-4"
-            >
-              <p className="text-[9px] font-semibold uppercase tracking-[0.13em] text-gray-500 sm:text-[10px]">
-                {metric.label}
-              </p>
-              <p className={`mt-1 text-xl font-semibold tabular-nums ${metric.color}`}>
-                {metric.value}
-              </p>
+            <div key={metric.label} className="relative overflow-hidden rounded-2xl border border-white/[0.075] bg-white/[0.025] px-4 py-3.5">
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-gray-500">{metric.label}</p>
+                <span className={`h-1.5 w-1.5 rounded-full ${metric.dot}`} />
+              </div>
+              <p className={`mt-2 text-2xl font-semibold leading-none tabular-nums ${metric.tone}`}>{metric.value}</p>
+              <p className="mt-1.5 text-[10px] text-gray-600">{metric.hint}</p>
             </div>
           ))}
         </section>
 
-        {/* Search and filters */}
-        <section className="space-y-3">
-          <div className="relative">
-            <IconSearch
-              size={17}
-              className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-500"
-            />
-            <input
-              type="search"
-              value={orderSearch}
-              onChange={(event) => setOrderSearch(event.target.value)}
-              placeholder="Buscar por mesa, cliente, número o plato..."
-              className="h-11 w-full rounded-xl border border-white/[0.08] bg-white/[0.025] pl-10 pr-4 text-sm text-restro-text outline-none transition placeholder:text-gray-600 focus:border-white/20 focus:bg-white/[0.04]"
-            />
+        {/* Search + filters */}
+        <section className="sticky top-0 z-20 -mx-1 space-y-3 rounded-2xl border border-white/[0.06] bg-[#111318]/95 p-3 backdrop-blur-xl sm:mx-0 sm:p-3">
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <div className="relative min-w-0 flex-1">
+              <IconSearch size={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-500" />
+              <input
+                type="search"
+                value={orderSearch}
+                onChange={(event) => setOrderSearch(event.target.value)}
+                placeholder="Buscar mesa, cliente, comanda o plato..."
+                className="h-10 w-full rounded-xl border border-white/[0.08] bg-white/[0.035] pl-10 pr-3 text-sm text-restro-text outline-none transition placeholder:text-gray-600 focus:border-white/20 focus:bg-white/[0.055]"
+              />
+            </div>
+            <div className="flex items-center gap-1 overflow-x-auto pb-0.5">
+              {[
+                ["all", "Todos"],
+                ["pending", "Pendientes"],
+                ["preparing", "En cocina"],
+                ["ready", "Listos"],
+                ["unpaid", "Por cobrar"],
+                ["paid", "Cobrados"],
+              ].map(([value, label]) => {
+                const active = orderFilter === value;
+                return (
+                  <button
+                    key={value}
+                    type="button"
+                    onClick={() => setOrderFilter(value)}
+                    className={`h-9 shrink-0 rounded-lg px-3 text-[11px] font-medium transition ${
+                      active
+                        ? "bg-white text-[#111318] shadow-sm"
+                        : "border border-transparent text-gray-400 hover:border-white/[0.07] hover:bg-white/[0.045] hover:text-white"
+                    }`}
+                  >
+                    {label}
+                  </button>
+                );
+              })}
+            </div>
           </div>
-          <div className="flex gap-1.5 overflow-x-auto pb-1">
-            {[
-              ["all", "Todos"],
-              ["pending", "Pendientes"],
-              ["preparing", "Preparando"],
-              ["ready", "Preparados"],
-              ["unpaid", "Sin cobrar"],
-              ["paid", "Cobrados"],
-            ].map(([value, label]) => (
+          <div className="flex items-center justify-between text-[10px] text-gray-500">
+            <span>{filteredOrders.length} {filteredOrders.length === 1 ? "pedido visible" : "pedidos visibles"}</span>
+            {(orderSearch || orderFilter !== "all") && (
               <button
-                key={value}
                 type="button"
-                onClick={() => setOrderFilter(value)}
-                className={`shrink-0 rounded-lg px-3 py-2 text-[10px] font-semibold transition sm:text-xs ${
-                  orderFilter === value
-                    ? "bg-restro-text text-restro-bg"
-                    : "border border-white/[0.07] bg-white/[0.025] text-gray-400 hover:bg-white/[0.06] hover:text-white"
-                }`}
+                onClick={() => { setOrderSearch(""); setOrderFilter("all"); }}
+                className="font-medium text-gray-300 transition hover:text-white"
               >
-                {label}
+                Limpiar filtros
               </button>
-            ))}
+            )}
           </div>
         </section>
 
-        {/* Orders */}
+        {/* Orders grid */}
         {kitchenOrders.length === 0 ? (
-          <div className="flex min-h-[300px] flex-col items-center justify-center rounded-2xl border border-dashed border-white/[0.08] bg-white/[0.015] px-5 text-center">
-            <IconReceipt size={34} stroke={1.4} className="text-gray-600" />
-            <p className="mt-3 text-sm font-medium text-restro-text">
-              {t("orders.no_orders")}
-            </p>
+          <div className="flex min-h-[300px] flex-col items-center justify-center rounded-2xl border border-dashed border-white/[0.09] bg-white/[0.015] px-5 text-center">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/[0.04] text-gray-500">
+              <IconReceipt size={23} stroke={1.5} />
+            </div>
+            <p className="mt-4 text-sm font-medium text-restro-text">{t("orders.no_orders")}</p>
+            <p className="mt-1 text-xs text-gray-600">Los nuevos pedidos aparecerán aquí automáticamente</p>
           </div>
         ) : filteredOrders.length === 0 ? (
-          <div className="flex min-h-[220px] flex-col items-center justify-center rounded-2xl border border-dashed border-white/[0.08] bg-white/[0.015] px-5 text-center">
-            <IconSearch size={26} className="text-gray-600" />
-            <p className="mt-3 text-sm font-medium text-restro-text">
-              No se encontraron pedidos
-            </p>
-            <p className="mt-1 text-xs text-gray-500">
-              Prueba con otra búsqueda o cambia el filtro
-            </p>
-            <button
-              type="button"
-              onClick={() => {
-                setOrderSearch("");
-                setOrderFilter("all");
-              }}
-              className="mt-3 rounded-lg px-3 py-2 text-xs font-semibold text-restro-text hover:bg-white/[0.06]"
-            >
-              Limpiar filtros
+          <div className="flex min-h-[220px] flex-col items-center justify-center rounded-2xl border border-dashed border-white/[0.09] bg-white/[0.015] px-5 text-center">
+            <IconSearch size={25} className="text-gray-600" />
+            <p className="mt-3 text-sm font-medium text-restro-text">No se encontraron pedidos</p>
+            <p className="mt-1 text-xs text-gray-500">Prueba otra búsqueda o cambia el filtro</p>
+            <button type="button" onClick={() => { setOrderSearch(""); setOrderFilter("all"); }} className="mt-3 rounded-lg px-3 py-2 text-xs font-semibold text-restro-text hover:bg-white/[0.06]">
+              Mostrar todos
             </button>
           </div>
         ) : (
-          <section className="grid grid-cols-1 items-start gap-3 md:grid-cols-2 2xl:grid-cols-3">
+          <section className="grid grid-cols-1 items-start gap-3 xl:grid-cols-2 2xl:grid-cols-3">
             {filteredOrders.map((order, index) => {
-              const {
-                table_id,
-                table_title,
-                floor,
-                orders = [],
-                order_ids = [],
-              } = order;
-              const tokenNoArray = orders.map((o) => o.token_no).filter((v) => v != null);
-              const tokens = tokenNoArray.join(", ");
+              const { table_id, table_title, floor, orders = [], order_ids = [] } = order;
+              const tokens = orders.map((o) => o.token_no).filter((v) => v != null).join(", ");
               const isPaid = orders.length > 0 && orders.every((o) => o.payment_status === "paid");
               const items = orders.flatMap((o) => o.items || []);
               const isDineIn = Boolean(table_id);
               const customerName = orders.find((o) => o.customer_name)?.customer_name;
               const orderDate = orders.find((o) => o.date)?.date;
               const itemCount = items.reduce((total, item) => total + Number(item.quantity || 0), 0);
-              const hasPending = items.some((item) => !["completed", "delivered", "cancelled"].includes(item.status));
-              const hasReady = items.some((item) => item.status === "completed");
+              const pendingItems = items.filter((item) => !["completed", "delivered", "cancelled"].includes(item.status)).length;
+              const readyItems = items.filter((item) => item.status === "completed").length;
+              const allFinished = items.length > 0 && items.every((item) => ["completed", "delivered", "cancelled"].includes(item.status));
+              const orderTitle = table_id ? table_title || `Mesa ${table_id}` : "Para llevar / Delivery";
 
               return (
-                <article
-                  key={order.id || `${table_id || "takeaway"}-${index}`}
-                  className="overflow-hidden rounded-2xl border border-white/[0.08] bg-[#15171b] shadow-[0_6px_24px_rgba(0,0,0,0.10)]"
-                >
-                  {/* Card heading */}
-                  <div className="flex items-start justify-between gap-3 border-b border-white/[0.07] px-4 py-3.5">
+                <article key={order.id || `${table_id || "takeaway"}-${index}`} className="overflow-hidden rounded-2xl border border-white/[0.085] bg-[#17191e] shadow-[0_8px_28px_rgba(0,0,0,0.12)] transition-colors hover:border-white/[0.13]">
+                  {/* Order identity */}
+                  <div className="flex items-start justify-between gap-3 px-4 pb-3 pt-4">
                     <div className="flex min-w-0 items-center gap-3">
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/[0.055] text-gray-300">
-                        {isDineIn ? (
-                          <IconArmchair size={20} stroke={1.7} />
-                        ) : (
-                          <IconBoxSeam size={20} stroke={1.7} />
-                        )}
+                      <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${isDineIn ? "bg-white/[0.06] text-gray-300" : "bg-violet-400/[0.10] text-violet-300"}`}>
+                        {isDineIn ? <IconArmchair size={19} stroke={1.7} /> : <IconBoxSeam size={19} stroke={1.7} />}
                       </div>
                       <div className="min-w-0">
-                        <h2 className="truncate text-sm font-semibold text-white">
-                          {table_id ? table_title || `Mesa ${table_id}` : "Dine out / Delivery"}
-                        </h2>
-                        <p className="mt-0.5 truncate text-[10px] text-gray-500">
+                        <h2 className="truncate text-[15px] font-semibold tracking-tight text-white">{orderTitle}</h2>
+                        <p className="mt-0.5 truncate text-[11px] text-gray-500">
                           {[floor, customerName].filter(Boolean).join(" · ") || (isDineIn ? "En sala" : "Pedido externo")}
                         </p>
                       </div>
                     </div>
-
-                    <div className="flex shrink-0 items-center gap-1.5">
-                      <span className={`rounded-lg px-2 py-1 text-[9px] font-semibold ${
-                        isPaid
-                          ? "bg-emerald-400/10 text-emerald-300"
-                          : "bg-amber-400/10 text-amber-300"
-                      }`}>
-                        {isPaid ? "Pagado" : "Pendiente de pago"}
+                    <div className="flex shrink-0 items-center gap-2">
+                      <span className={`rounded-full px-2.5 py-1 text-[10px] font-semibold ${isPaid ? "bg-emerald-400/[0.11] text-emerald-300" : "bg-amber-400/[0.11] text-amber-300"}`}>
+                        {isPaid ? "Cobrado" : "Por cobrar"}
                       </span>
                       <div className="dropdown dropdown-end">
-                        <button
-                          type="button"
-                          tabIndex={0}
-                          className="flex h-8 w-8 items-center justify-center rounded-lg text-gray-400 transition hover:bg-white/[0.07] hover:text-white"
-                          aria-label="Acciones del pedido"
-                        >
+                        <button type="button" tabIndex={0} aria-label="Más acciones" className="flex h-8 w-8 items-center justify-center rounded-lg text-gray-500 transition hover:bg-white/[0.07] hover:text-white">
                           <IconDotsVertical size={17} />
                         </button>
-                        <ul
-                          tabIndex={0}
-                          className="dropdown-content z-[30] menu mt-1 w-56 rounded-xl border border-white/10 bg-[#202329] p-1.5 text-xs text-gray-200 shadow-2xl"
-                        >
-                          <li>
-                            <button
-                              type="button"
-                              onClick={() => btnPrintReceipt(order_ids, tokens)}
-                              className="flex items-center gap-2"
-                            >
-                              <IconReceipt size={16} /> {t("orders.print_receipt")}
-                            </button>
-                          </li>
-                          {storeSettings?.is_feedback_enabled && (
-                            <li>
-                              <button
-                                type="button"
-                                onClick={() => btnCollectFeedback(order_ids)}
-                                className="flex items-center gap-2"
-                              >
-                                <IconStars size={16} /> {t("orders.collect_feedback")}
-                              </button>
-                            </li>
-                          )}
-                          <li>
-                            <button
-                              type="button"
-                              onClick={() => btnShowCancelOrderModal(order_ids)}
-                              className="flex items-center gap-2 text-rose-300"
-                            >
-                              <IconX size={16} /> {t("orders.cancel")}
-                            </button>
-                          </li>
-                          <li>
-                            <button
-                              type="button"
-                              onClick={() => {
-                                if (!isPaid) {
-                                  toast.error(t("orders.payment_not_collected_error"));
-                                  return;
-                                }
-                                btnShowCompleteOrderModal(order_ids);
-                              }}
-                              className="flex items-center gap-2 text-emerald-300"
-                            >
-                              <IconCheck size={16} /> {t("orders.complete")}
-                            </button>
-                          </li>
-                          <li>
-                            <button
-                              type="button"
-                              onClick={() => {
-                                if (isPaid) {
-                                  toast.error(t("orders.payment_already_collected_error"));
-                                  return;
-                                }
-                                btnShowPayAndComplete(order_ids, order);
-                              }}
-                              className="flex items-center gap-2"
-                            >
-                              <IconCash size={16} /> {t("orders.pay_complete")}
-                            </button>
-                          </li>
+                        <ul tabIndex={0} className="dropdown-content z-[30] menu mt-1 w-52 rounded-xl border border-white/10 bg-[#22252b] p-1.5 text-xs text-gray-200 shadow-2xl">
+                          <li><button type="button" onClick={() => btnPrintReceipt(order_ids, tokens)}><IconReceipt size={15} />{t("orders.print_receipt")}</button></li>
+                          {storeSettings?.is_feedback_enabled && <li><button type="button" onClick={() => btnCollectFeedback(order_ids)}><IconStars size={15} />{t("orders.collect_feedback")}</button></li>}
+                          <li><button type="button" onClick={() => btnShowCancelOrderModal(order_ids)} className="text-rose-300"><IconX size={15} />{t("orders.cancel")}</button></li>
+                          <li><button type="button" onClick={() => { if (!isPaid) return toast.error(t("orders.payment_not_collected_error")); btnShowCompleteOrderModal(order_ids); }} className="text-emerald-300"><IconCheck size={15} />{t("orders.complete")}</button></li>
+                          {isPaid ? null : <li><button type="button" onClick={() => btnShowPayAndComplete(order_ids, order)}><IconCash size={15} />{t("orders.pay_complete")}</button></li>}
                         </ul>
                       </div>
                     </div>
                   </div>
 
-                  {/* Summary row */}
-                  <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-white/[0.06] px-4 py-2.5">
-                    <div>
-                      <p className="text-[9px] uppercase tracking-wider text-gray-500">
-                        {t("orders.token")}
-                      </p>
-                      <p className="text-sm font-semibold tabular-nums text-restro-text">
-                        {tokens || "—"}
+                  {/* Quick facts */}
+                  <div className="mx-4 grid grid-cols-3 divide-x divide-white/[0.07] rounded-xl border border-white/[0.055] bg-black/[0.13] py-2.5">
+                    <div className="px-3">
+                      <p className="text-[9px] font-medium uppercase tracking-[0.1em] text-gray-600">Comanda</p>
+                      <p className="mt-1 truncate text-xs font-semibold tabular-nums text-gray-200">{tokens || "—"}</p>
+                    </div>
+                    <div className="px-3">
+                      <p className="text-[9px] font-medium uppercase tracking-[0.1em] text-gray-600">Hora</p>
+                      <p className="mt-1 text-xs font-semibold tabular-nums text-gray-200">
+                        {orderDate ? new Intl.DateTimeFormat(undefined, { hour: "2-digit", minute: "2-digit" }).format(new Date(orderDate)) : "—"}
                       </p>
                     </div>
-                    <div>
-                      <p className="text-[9px] uppercase tracking-wider text-gray-500">
-                        Hora
-                      </p>
-                      <p className="text-xs font-medium tabular-nums text-gray-300">
-                        {orderDate
-                          ? new Intl.DateTimeFormat(undefined, { hour: "2-digit", minute: "2-digit" }).format(new Date(orderDate))
-                          : "—"}
-                      </p>
-                    </div>
-                    <div>
-                      <p className="text-[9px] uppercase tracking-wider text-gray-500">
-                        Artículos
-                      </p>
-                      <p className="text-xs font-medium tabular-nums text-gray-300">
-                        {itemCount}
-                      </p>
-                    </div>
-                    <div className="ml-auto flex items-center gap-1.5">
-                      {hasPending && (
-                        <span className="rounded-md bg-sky-400/10 px-2 py-1 text-[9px] text-sky-300">
-                          Pendiente
-                        </span>
-                      )}
-                      {!hasPending && hasReady && (
-                        <span className="rounded-md bg-emerald-400/10 px-2 py-1 text-[9px] text-emerald-300">
-                          Listo
-                        </span>
-                      )}
+                    <div className="px-3">
+                      <p className="text-[9px] font-medium uppercase tracking-[0.1em] text-gray-600">Unidades</p>
+                      <p className="mt-1 text-xs font-semibold tabular-nums text-gray-200">{itemCount}</p>
                     </div>
                   </div>
 
-                  {/* Sub-orders and items */}
-                  <div className="space-y-3 p-3">
-                    {orders.map((o, orderIndex) => (
-                      <div
-                        key={o.id || orderIndex}
-                        className="rounded-xl border border-white/[0.055] bg-black/[0.13] p-3"
-                      >
-                        <div className="mb-2 flex items-center justify-between gap-2">
-                          <div className="min-w-0">
-                            <p className="text-[10px] font-semibold text-gray-300">
-                              Comanda #{o.token_no ?? "—"}
-                            </p>
-                            {o.customer_name && (
-                              <p className="mt-0.5 truncate text-[9px] text-gray-500">
-                                {o.customer_name}
-                              </p>
-                            )}
-                          </div>
-                          <span className={`shrink-0 text-[9px] font-medium ${
-                            o.payment_status === "paid" ? "text-emerald-300" : "text-amber-300"
-                          }`}>
-                            {o.payment_status === "paid" ? "Pagado" : "Sin cobrar"}
-                          </span>
-                        </div>
+                  {/* Kitchen progress */}
+                  <div className="flex items-center justify-between gap-3 px-4 pb-3 pt-3">
+                    <div className="flex min-w-0 items-center gap-2 text-[10px]">
+                      {pendingItems > 0 ? (
+                        <>
+                          <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-sky-400" />
+                          <span className="font-medium text-sky-300">{pendingItems} por preparar</span>
+                        </>
+                      ) : allFinished ? (
+                        <>
+                          <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400" />
+                          <span className="font-medium text-emerald-300">Comanda terminada</span>
+                        </>
+                      ) : (
+                        <span className="text-gray-500">Sin artículos pendientes</span>
+                      )}
+                    </div>
+                    {readyItems > 0 && <span className="shrink-0 text-[10px] font-medium text-emerald-300">{readyItems} listos</span>}
+                  </div>
 
-                        <div className="divide-y divide-white/[0.055]">
+                  {/* Items */}
+                  <div className="border-t border-white/[0.06] px-4">
+                    {orders.map((o, orderIndex) => (
+                      <div key={o.id || orderIndex} className="py-2.5">
+                        {orders.length > 1 && (
+                          <div className="mb-1.5 flex items-center justify-between">
+                            <span className="text-[10px] font-semibold text-gray-400">Comanda #{o.token_no ?? "—"}</span>
+                            <span className={`text-[9px] font-medium ${o.payment_status === "paid" ? "text-emerald-300" : "text-amber-300"}`}>{o.payment_status === "paid" ? "Pagada" : "Pendiente de pago"}</span>
+                          </div>
+                        )}
+                        <div className="divide-y divide-white/[0.045]">
                           {(o.items || []).map((item, itemIndex) => {
-                            const {
-                              id: orderItemId,
-                              item_title,
-                              variant_title,
-                              quantity,
-                              status,
-                              addons,
-                              notes,
-                            } = item;
-                            const addonsText = addons?.length
-                              ? addons.map((addon) => addon.title).join(", ")
-                              : null;
+                            const { id: orderItemId, item_title, variant_title, quantity, status, addons, notes } = item;
+                            const addonsText = addons?.length ? addons.map((addon) => addon.title).join(", ") : null;
                             const statusMeta = {
-                              created: ["Nuevo", "bg-sky-400/10 text-sky-300"],
-                              preparing: ["Preparando", "bg-amber-400/10 text-amber-300"],
-                              completed: ["Preparado", "bg-emerald-400/10 text-emerald-300"],
-                              delivered: ["Entregado", "bg-white/[0.07] text-gray-300"],
-                              cancelled: ["Cancelado", "bg-rose-400/10 text-rose-300"],
+                              created: ["Nuevo", "bg-sky-400/[0.11] text-sky-300"],
+                              preparing: ["Cocina", "bg-amber-400/[0.11] text-amber-300"],
+                              completed: ["Listo", "bg-emerald-400/[0.11] text-emerald-300"],
+                              delivered: ["Entregado", "bg-white/[0.07] text-gray-400"],
+                              cancelled: ["Cancelado", "bg-rose-400/[0.11] text-rose-300"],
                             }[status] || ["—", "bg-white/[0.05] text-gray-400"];
 
                             return (
-                              <div
-                                key={orderItemId || itemIndex}
-                                className="flex items-start gap-2.5 py-3 first:pt-1 last:pb-1"
-                              >
-                                <div className="flex h-7 min-w-7 items-center justify-center rounded-lg bg-white/[0.06] px-1.5 text-xs font-bold tabular-nums text-gray-200">
-                                  {quantity}×
-                                </div>
+                              <div key={orderItemId || itemIndex} className="flex items-start gap-2.5 py-2.5 first:pt-2 last:pb-2">
+                                <span className="mt-0.5 flex h-6 min-w-6 items-center justify-center rounded-md bg-white/[0.055] px-1 text-[10px] font-bold tabular-nums text-gray-300">{quantity}×</span>
                                 <div className="min-w-0 flex-1">
-                                  <p className="text-xs font-semibold leading-5 text-gray-100">
-                                    {item_title} {variant_title}
-                                  </p>
-                                  {addonsText && (
-                                    <p className="mt-0.5 text-[10px] leading-4 text-gray-500">
-                                      Extras · {addonsText}
-                                    </p>
-                                  )}
-                                  {notes && (
-                                    <p className="mt-1 rounded-lg bg-amber-300/[0.06] px-2 py-1.5 text-[10px] leading-4 text-amber-200/90">
-                                      Nota · {notes}
-                                    </p>
-                                  )}
+                                  <p className="text-[11px] font-medium leading-4 text-gray-200">{item_title} {variant_title}</p>
+                                  {addonsText && <p className="mt-0.5 truncate text-[10px] text-gray-600">+ {addonsText}</p>}
+                                  {notes && <p className="mt-1 rounded-md bg-amber-300/[0.06] px-2 py-1 text-[10px] leading-4 text-amber-200/90">Nota: {notes}</p>}
                                 </div>
                                 <div className="dropdown dropdown-end dropdown-bottom shrink-0">
-                                  <button
-                                    type="button"
-                                    tabIndex={0}
-                                    className={`rounded-md px-2 py-1 text-[9px] font-semibold transition hover:brightness-125 ${statusMeta[1]}`}
-                                    aria-label={`Cambiar estado: ${statusMeta[0]}`}
-                                  >
-                                    {statusMeta[0]}
-                                  </button>
-                                  <ul
-                                    tabIndex={0}
-                                    className="dropdown-content z-[30] menu mt-1 w-48 rounded-xl border border-white/10 bg-[#202329] p-1.5 text-xs text-gray-200 shadow-2xl"
-                                  >
-                                    <li>
-                                      <button type="button" onClick={() => btnChangeOrderItemStatus(orderItemId, "preparing")}>
-                                        <IconClock size={15} /> {t("orders.preparing")}
-                                      </button>
-                                    </li>
-                                    <li>
-                                      <button type="button" onClick={() => btnChangeOrderItemStatus(orderItemId, "completed")}>
-                                        <IconCheck size={15} /> {t("orders.completed")}
-                                      </button>
-                                    </li>
-                                    <li>
-                                      <button type="button" onClick={() => btnChangeOrderItemStatus(orderItemId, "delivered")}>
-                                        <IconChecks size={15} /> {t("orders.delivered")}
-                                      </button>
-                                    </li>
-                                    <li>
-                                      <button type="button" onClick={() => btnChangeOrderItemStatus(orderItemId, "cancelled")} className="text-rose-300">
-                                        <IconX size={15} /> {t("orders.cancelled")}
-                                      </button>
-                                    </li>
+                                  <button type="button" tabIndex={0} aria-label={`Cambiar estado de ${item_title}`} className={`rounded-md px-2 py-1 text-[9px] font-semibold transition hover:brightness-125 ${statusMeta[1]}`}>{statusMeta[0]}</button>
+                                  <ul tabIndex={0} className="dropdown-content z-[30] menu mt-1 w-44 rounded-xl border border-white/10 bg-[#22252b] p-1.5 text-xs text-gray-200 shadow-2xl">
+                                    <li><button type="button" onClick={() => btnChangeOrderItemStatus(orderItemId, "preparing")}><IconClock size={14} />{t("orders.preparing")}</button></li>
+                                    <li><button type="button" onClick={() => btnChangeOrderItemStatus(orderItemId, "completed")}><IconCheck size={14} />{t("orders.completed")}</button></li>
+                                    <li><button type="button" onClick={() => btnChangeOrderItemStatus(orderItemId, "delivered")}><IconChecks size={14} />{t("orders.delivered")}</button></li>
+                                    <li><button type="button" onClick={() => btnChangeOrderItemStatus(orderItemId, "cancelled")} className="text-rose-300"><IconX size={14} />{t("orders.cancelled")}</button></li>
                                   </ul>
                                 </div>
                               </div>
@@ -1027,15 +882,15 @@ export default function OrdersPage() {
                     ))}
                   </div>
 
-                  {/* Primary payment action */}
+                  {/* Main action */}
                   {!isPaid && (
-                    <div className="border-t border-white/[0.06] px-3 py-3">
+                    <div className="border-t border-white/[0.07] bg-white/[0.018] p-3">
                       <button
                         type="button"
                         onClick={() => btnShowPayAndComplete(order_ids, order)}
                         className="flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-restro-green px-4 text-xs font-semibold text-white transition hover:bg-restro-green-button-hover active:scale-[0.99]"
                       >
-                        <IconCash size={16} />
+                        <IconCash size={15} />
                         {t("orders.pay_complete")}
                       </button>
                     </div>

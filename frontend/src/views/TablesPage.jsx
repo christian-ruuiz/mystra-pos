@@ -1017,9 +1017,9 @@ export default function TablesPage() {
   }
 
   return (
-    <Page className="flex h-[calc(100dvh-161px)] min-h-0 w-full min-w-0 flex-col gap-2 overflow-hidden px-2 py-2 sm:px-3 md:h-[calc(100dvh-65px)] md:gap-3 md:px-5 md:py-3">
+    <Page className="flex min-h-[calc(100dvh-120px)] h-[calc(100dvh-120px)] w-full min-w-0 flex-col gap-2 overflow-hidden px-2 py-2 pb-[max(8px,env(safe-area-inset-bottom))] sm:px-3 md:h-[calc(100dvh-65px)] md:min-h-0 md:gap-3 md:px-5 md:py-3">
       {/* TOP BAR */}
-      <header className="flex shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-2">
+      <header className="flex shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-2xl border border-white/[0.06] bg-white/[0.018] px-3 py-2.5 sm:px-4">
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5 text-[9px] uppercase tracking-[0.18em] text-white/35 sm:text-[10px] md:text-xs">
             <IconMap2 size={14} />
@@ -1087,7 +1087,7 @@ export default function TablesPage() {
       </header>
 
       {/* STATUS + ZONES */}
-      <div className="flex shrink-0 flex-wrap items-center justify-between gap-2">
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/[0.06] bg-white/[0.018] px-2.5 py-2 sm:px-3">
         <div className="flex max-w-full min-w-0 items-center gap-1.5 overflow-x-auto pb-0.5 sm:gap-2">
           {[
             ["Libres", freeCount, "bg-emerald-400"],
@@ -1129,11 +1129,11 @@ export default function TablesPage() {
       </div>
 
       {/* WORKSPACE */}
-      <div className="relative flex min-h-0 min-w-0 flex-1 flex-col gap-2 overflow-hidden lg:flex-row lg:gap-3">
+      <div className="relative flex min-h-0 min-w-0 flex-1 flex-col gap-2.5 overflow-hidden lg:flex-row lg:gap-3">
         {/* FLOOR CANVAS */}
         <div
           ref={canvasAreaRef}
-          className="relative flex min-h-0 min-w-0 flex-1 items-center justify-center overflow-hidden rounded-2xl border border-white/[0.09] bg-[#080808] p-2 shadow-inner sm:rounded-3xl sm:p-3"
+          className="relative flex min-h-0 min-w-0 flex-1 items-center justify-center overflow-hidden rounded-2xl border border-white/[0.10] bg-[#090909] p-2 shadow-[inset_0_1px_0_rgba(255,255,255,.025),0_12px_40px_rgba(0,0,0,.18)] sm:rounded-3xl sm:p-3"
         >
           <div
             ref={canvasRef}
@@ -1314,12 +1314,12 @@ export default function TablesPage() {
         {/* TABLE DETAILS: DIMMED CANVAS + MOBILE BOTTOM SHEET / DESKTOP SIDEBAR */}
         <aside
           aria-label="Detalles de la selección"
-          className={`${selected ? "flex" : "hidden lg:flex"} absolute inset-0 z-40 min-w-0 flex-col overflow-hidden rounded-2xl border border-white/[0.12] bg-[#101010] shadow-[0_18px_60px_rgba(0,0,0,.65)] lg:relative lg:inset-auto lg:h-full lg:max-h-full lg:w-[340px] lg:shrink-0 lg:rounded-3xl lg:bg-[#111111]/95 lg:shadow-[0_18px_60px_rgba(0,0,0,.35)] xl:w-[360px] 2xl:w-[380px]`}
+          className={`${selected ? "flex" : "hidden lg:flex"} absolute inset-x-0 bottom-0 top-auto z-40 h-[min(66dvh,590px)] max-h-[calc(100%-10px)] min-w-0 flex-col overflow-hidden rounded-t-[26px] rounded-b-none border border-b-0 border-white/[0.12] bg-[#111111]/96 shadow-[0_-18px_60px_rgba(0,0,0,.52)] backdrop-blur-2xl lg:relative lg:inset-auto lg:h-full lg:max-h-full lg:w-[340px] lg:shrink-0 lg:rounded-3xl lg:border-b lg:bg-[#111111]/95 lg:shadow-[0_18px_60px_rgba(0,0,0,.25)] xl:w-[360px] 2xl:w-[380px]`}
         >
-          <div className="mx-auto mb-2 mt-3 h-1 w-10 shrink-0 rounded-full bg-white/20 lg:hidden" />
+          <div className="mx-auto mb-2 mt-2.5 h-1 w-11 shrink-0 rounded-full bg-white/25 lg:hidden" />
           {selectedTable ? (
             <>
-              <div className="flex shrink-0 items-start justify-between gap-2 border-b border-white/[0.07] bg-[#101010] px-3 pb-2.5 pt-1 sm:gap-3 sm:px-5 sm:pb-3 lg:px-0 lg:pt-1">
+              <div className="flex shrink-0 items-start justify-between gap-2 border-b border-white/[0.07] bg-[#111111] px-4 pb-3 pt-1 sm:gap-3 sm:px-5 sm:pb-3 lg:px-0 lg:pt-1">
                 <div className="min-w-0">
                   <p className="text-[8px] font-semibold uppercase tracking-[0.16em] text-white/35 sm:text-[9px] sm:tracking-[0.18em]">
                     {isEditing ? "Editar mesa" : "Mesa seleccionada"}
@@ -1342,7 +1342,7 @@ export default function TablesPage() {
               </div>
 
               {!isEditing ? (
-                <div className="min-h-0 flex-1 space-y-2 overflow-y-auto overscroll-contain px-3 pb-[calc(env(safe-area-inset-bottom)+12px)] pt-2.5 sm:space-y-3 sm:px-5 sm:pb-[calc(env(safe-area-inset-bottom)+18px)] sm:pt-3 lg:px-0 lg:pb-2">
+                <div className="min-h-0 flex-1 space-y-2.5 overflow-y-auto overscroll-contain px-4 pb-[calc(env(safe-area-inset-bottom)+18px)] pt-3 sm:space-y-3 sm:px-5 sm:pb-[calc(env(safe-area-inset-bottom)+18px)] sm:pt-3 lg:px-0 lg:pb-2">
                   <div className="flex items-center gap-2.5 rounded-xl border border-white/[0.09] bg-white/[0.035] p-2.5 sm:gap-3 sm:rounded-2xl sm:p-3">
                     <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${STATUS_STYLES[getTableStatus(selectedTable)].dot}`} />
                     <div className="min-w-0">
@@ -2023,16 +2023,24 @@ export default function TablesPage() {
 
       <style>{`
         .touch-none { -webkit-user-select: none; user-select: none; }
+        button, [role="button"] { -webkit-tap-highlight-color: transparent; }
         @media (max-width: 1023px) {
           [aria-label="Detalles de la selección"] {
             padding-top: 0;
+            padding-bottom: env(safe-area-inset-bottom);
             -webkit-backdrop-filter: blur(24px);
+            overscroll-behavior: contain;
           }
-        }
-        @media (max-width: 420px) {
           [aria-label="Detalles de la selección"] button {
+            min-height: 40px;
             touch-action: manipulation;
           }
+        }
+        @media (max-width: 640px) {
+          input, textarea, select { font-size: 16px; }
+        }
+        @media (max-height: 620px) and (max-width: 1023px) {
+          [aria-label="Detalles de la selección"] { height: 76dvh; }
         }
         @media (prefers-reduced-motion: reduce) {
           .touch-none *, .touch-none { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
